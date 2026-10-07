@@ -3,6 +3,76 @@ internal class Program
 {
     private static void Main(string[] args)
     {
-        Console.WriteLine("Test Line");
+        //Variables
+        int userInput = -1;
+
+        do
+        {
+            //Display Menu
+            Console.WriteLine("========================================");
+            Console.WriteLine("         GYM MEMBERSHIP SYSTEM");
+            Console.WriteLine("========================================");
+            Console.WriteLine("1. Create Member");
+            Console.WriteLine("2. List Members");
+            Console.WriteLine("3. Search for Member");
+            Console.WriteLine("4. Update Member");
+            Console.WriteLine("5. Remove Member");
+            Console.WriteLine("6. Membership Summary");
+            Console.WriteLine("7. Membership Details");
+            Console.WriteLine("0. Exit");
+            Console.WriteLine("Please select an option:");
+
+            //Using try catch in case the user tries to input a value that isnt an integer.
+            try
+            {
+                userInput = int.Parse(Console.ReadLine());
+            }
+            catch
+            {
+                //Clean up console and remind user what to do.
+                Console.Clear();
+                Console.WriteLine("Please enter a numeric value. \n");
+                continue;
+            }
+
+            //Since all options require a Clear(), I added it outside of the switch to prevent repeated code.
+            Console.Clear();
+            switch (userInput)
+            {
+                case 0:
+                    Console.WriteLine("Goodbye!");
+                    break;
+
+                case 1:
+
+                    //CreateMember();
+                    break;
+                case 2:
+
+                    //ListMembers();
+                    break;
+                case 3:
+
+                    //SearchForMember();
+                    break;
+                case 4:
+                    //UpdateMember();
+                    break;
+                case 5:
+                    //RemoveMember();
+                    break;
+                case 6:
+                    //MembershipSummary();
+                    break;
+                case 7:
+                    //MembershipDetails();
+                    break;
+                default:
+                    //Remind user on what to do.
+                    Console.WriteLine("Please select a menu option. \n");
+                    break;
+            }
+
+        } while (userInput != 0 || userInput < 0 || userInput > 7);
     }
 }
