@@ -1,6 +1,15 @@
 ﻿
+using System.Security.Cryptography.X509Certificates;
+
 internal class Program
 {
+    /*
+     * NO AI WAS USED FOR THIS PROJECT
+     * AITS : 1
+     * NO AI WAS USED FOR THIS PROJECT 
+    */
+
+
     private static void Main(string[] args)
     {
         //Variables
@@ -37,22 +46,19 @@ internal class Program
 
             //Since all options require a Clear(), I added it outside of the switch to prevent repeated code.
             Console.Clear();
+
             switch (userInput)
             {
                 case 0:
                     Console.WriteLine("Goodbye!");
                     break;
-
                 case 1:
-
-                    //CreateMember();
+                    CreateMember();
                     break;
                 case 2:
-
                     //ListMembers();
                     break;
                 case 3:
-
                     //SearchForMember();
                     break;
                 case 4:
@@ -74,5 +80,17 @@ internal class Program
             }
 
         } while (userInput != 0 || userInput < 0 || userInput > 7);
+        
+    }
+
+    /*           CreateMember()
+     * Asks user for the required data to create a Member.
+     * Validates the provided input
+     * Creates a GymMember object
+     * Saves it into a list of all members. (?)
+    */
+    static void CreateMember()
+    {
+
     }
 }
