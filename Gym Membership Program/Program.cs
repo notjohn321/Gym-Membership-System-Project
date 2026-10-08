@@ -1,5 +1,5 @@
 ﻿
-using System.Security.Cryptography.X509Certificates;
+using Gym_Membership_Program;
 
 internal class Program
 {
@@ -8,7 +8,6 @@ internal class Program
      * AITS : 1
      * NO AI WAS USED FOR THIS PROJECT 
     */
-
 
     private static void Main(string[] args)
     {
@@ -87,10 +86,88 @@ internal class Program
      * Asks user for the required data to create a Member.
      * Validates the provided input
      * Creates a GymMember object
-     * Saves it into a list of all members. (?)
+     * Saves it into a list of all members. (LEVEL 3)
     */
     static void CreateMember()
     {
+        //Variables
+        string memberIDInput;
+        string firstNameInput;
+        string surnameInput;
+        string emailInput;
+
+        int ageInput = -1;
+
+        //Variable used to prevent invalid inputs whilst also allowing the user to keep trying to input an age.
+        bool isAgeInputSanitized = false;
+        
+
+        Console.WriteLine("Please enter the following details.");
+
+        Console.Write("Member ID : ");
+        memberIDInput = Console.ReadLine();
+
+        Console.Write("First Name : ");
+        firstNameInput = Console.ReadLine();
+
+        Console.Write("Surname : ");
+        surnameInput = Console.ReadLine();
+
+        Console.Write("Email Address : ");
+        emailInput = Console.ReadLine();
+
+        /*
+         * This input is a special case
+         * First it validates the input to prevent crashes
+         * Then it checks if a user is over 18, which is required to create an account.
+         */
+        do
+        {
+            isAgeInputSanitized = true;
+
+            Console.Write("Age : ");
+
+            try
+            {
+                ageInput = int.Parse(Console.ReadLine());
+
+                if(ageInput < 0)
+                {
+                    isAgeInputSanitized = false;
+                    Console.WriteLine("Age cannot be negative. Please check your input and try again.");
+                }
+            }
+            catch
+            {
+                isAgeInputSanitized = false;
+                Console.WriteLine("Age must be an integer value. Please try again.");
+            }
+
+        } while (!isAgeInputSanitized);
+        
+        //Checks if the user is over 18 and allowed to make an account.
+        if(ageInput < 18)
+        {
+            Console.WriteLine("Member cannot join the gym.");
+            Console.WriteLine("Member was not created.");
+        }
+        else
+        {
+            Console.WriteLine("Member can join the gym");
+
+            GymMember newMember = new GymMember(memberIDInput, firstNameInput, surnameInput, emailInput, ageInput);
+
+            Console.WriteLine("Member created successfully.");
+        }
+
+        
+
+        Console.WriteLine("(Please press 'Enter' to return to menu screen.)");
+
+        //These lines allow for the user to see the error message before the screen is cleared, requiring an 'input' to continue.
+        Console.ReadLine();
+        Console.Clear();
+
 
     }
 }
