@@ -1,5 +1,4 @@
-﻿
-using Gym_Membership_Program;
+﻿using Gym_Membership_Program.Classes;
 
 internal class Program
 {
@@ -9,6 +8,10 @@ internal class Program
      * NO AI WAS USED FOR THIS PROJECT 
     */
 
+    /*         Main()
+     * Start of program flow
+     * Shows user menu and allows for input
+    */
     private static void Main(string[] args)
     {
         //Variables
@@ -86,7 +89,7 @@ internal class Program
      * Asks user for the required data to create a Member.
      * Validates the provided input
      * Creates a GymMember object
-     * Saves it into a list of all members. (LEVEL 3)
+     * Saves it into a JSON file called GymMembersFile.json
     */
     static void CreateMember()
     {
@@ -100,7 +103,8 @@ internal class Program
 
         //Variable used to prevent invalid inputs whilst also allowing the user to keep trying to input an age.
         bool isAgeInputSanitized = false;
-        
+
+        JSONCommands jsonCommands = new JSONCommands();
 
         Console.WriteLine("Please enter the following details.");
 
@@ -155,13 +159,21 @@ internal class Program
         {
             Console.WriteLine("Member can join the gym");
 
+            //Create GymMember object
             GymMember newMember = new GymMember(memberIDInput, firstNameInput, surnameInput, emailInput, ageInput);
+
+            //Populate a list of all the gym members
+            List<GymMember> listOfMembers = new List<GymMember>();
+            listOfMembers = jsonCommands.DeSerializeGymMemberAccount();
+
+            //Add the new member in and then save that to the GymMembersFile.json file.
+            listOfMembers.Add(newMember);
+            jsonCommands.SerializeGymMemberAccounts(listOfMembers);
 
             Console.WriteLine("Member created successfully.");
         }
 
         
-
         Console.WriteLine("(Please press 'Enter' to return to menu screen.)");
 
         //These lines allow for the user to see the error message before the screen is cleared, requiring an 'input' to continue.

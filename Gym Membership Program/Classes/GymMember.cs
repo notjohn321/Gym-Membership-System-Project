@@ -1,0 +1,34 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Text.Json.Serialization;
+
+namespace Gym_Membership_Program.Classes
+{
+    //This class stores all the information about a member of the gym.
+    internal class GymMember
+    {
+        //Attributes
+        [JsonInclude] private string MemberID { get; set; }
+        [JsonInclude] private string FirstName { get; set; }
+        [JsonInclude] private string Surname { get; set; }
+        [JsonInclude] private string EmailAddress { get; set; }
+        [JsonInclude] private int Age { get; set; }
+
+        //This constructor without parameters is required for deserialization.
+        public GymMember() { }
+        //Constructor
+        public GymMember(string _MemberID, string _FirstName, string _Surname, string _EmailAddress, int _Age)
+        {
+            //Pass the provided data into the classes attributes
+            MemberID = _MemberID;
+            FirstName = _FirstName;
+            Surname = _Surname;
+            EmailAddress = _EmailAddress;
+            Age = _Age;
+        }
+        
+    }
+}
