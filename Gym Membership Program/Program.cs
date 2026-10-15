@@ -58,7 +58,7 @@ internal class Program
                     CreateMember();
                     break;
                 case 2:
-                    //ListMembers();
+                    ListMembers();
                     break;
                 case 3:
                     //SearchForMember();
@@ -106,7 +106,12 @@ internal class Program
 
         JSONCommands jsonCommands = new JSONCommands();
 
-        Console.WriteLine("Please enter the following details.");
+        //UI Setup
+        Console.WriteLine("========================================");
+        Console.WriteLine("             CREATE MEMBER");
+        Console.WriteLine("========================================");
+
+        Console.WriteLine("Please enter the following details. \n");
 
         Console.Write("Member ID : ");
         memberIDInput = Console.ReadLine();
@@ -181,5 +186,48 @@ internal class Program
         Console.Clear();
 
 
+    }
+
+    /*           ListMembers()
+     * Deserializes the json file GymMembersFile.json via JSONCommands class
+     * Iterates through the list that gets returned and then shows the relevant data
+    */
+    static void ListMembers()
+    {
+        //Variables
+        List<GymMember> gymMemberList = new List<GymMember>();
+        JSONCommands jsonCommands = new JSONCommands();
+
+        int memberAge;
+
+        string memberFirstName;
+        string memberSurname;
+        string memberID;
+
+        //UI Setup
+        Console.WriteLine("========================================");
+        Console.WriteLine("             LIST MEMBERS");
+        Console.WriteLine("======================================== \n");
+        Console.WriteLine("   ID        Name                   Age \n");
+        Console.WriteLine("---------------------------------------- \n");
+
+        //Deserialize list of users
+        gymMemberList = jsonCommands.DeSerializeGymMemberAccount();
+
+        //Iterate through list and output the relevant information
+        foreach(GymMember member in gymMemberList)
+        {
+            memberID = member.getMemberID();
+            memberFirstName = member.getMemberFirstName();
+            memberSurname = member.getMemberSurname();
+            memberAge = member.getMemberAge();
+
+            Console.WriteLine($"  {memberID}    {memberFirstName} {memberSurname}      {memberAge}");
+        }
+
+        //Allows the user to see the listed members, requiring an 'input' to continue
+        Console.WriteLine("(Please press 'Enter' to return to menu screen.)");
+        Console.ReadLine();
+        Console.Clear();
     }
 }

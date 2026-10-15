@@ -29,6 +29,28 @@ namespace Gym_Membership_Program.Classes
             EmailAddress = _EmailAddress;
             Age = _Age;
         }
+
+        //Getters
+        public string getMemberID()
+        {
+            return MemberID;
+        }
         
+        public string getMemberFirstName()
+        {
+            return FirstName;
+        }
+
+        public string getMemberSurname()
+        {
+            return Surname;
+        }
+
+        public int getMemberAge()
+        {
+            return Age;
+        }
+
+
     }
 }
