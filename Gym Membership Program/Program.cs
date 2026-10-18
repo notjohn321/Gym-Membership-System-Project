@@ -94,15 +94,12 @@ internal class Program
     static void CreateMember()
     {
         //Variables
-        string memberIDInput;
-        string firstNameInput;
-        string surnameInput;
-        string emailInput;
+        string memberIDInput = "";
+        string firstNameInput = "";
+        string surnameInput = "";
+        string emailInput = "";
 
         int ageInput = -1;
-
-        //Variable used to prevent invalid inputs whilst also allowing the user to keep trying to input an age.
-        bool isAgeInputSanitized = false;
 
         JSONCommands jsonCommands = new JSONCommands();
 
@@ -113,46 +110,15 @@ internal class Program
 
         Console.WriteLine("Please enter the following details. \n");
 
-        Console.Write("Member ID : ");
-        memberIDInput = Console.ReadLine();
+        memberIDInput = SanitizeInput(memberIDInput, "Member ID : ");
 
-        Console.Write("First Name : ");
-        firstNameInput = Console.ReadLine();
+        firstNameInput = SanitizeInput(firstNameInput, "First Name : ");
 
-        Console.Write("Surname : ");
-        surnameInput = Console.ReadLine();
+        surnameInput = SanitizeInput(surnameInput, "Surname : ");
 
-        Console.Write("Email Address : ");
-        emailInput = Console.ReadLine();
+        emailInput = SanitizeInput(emailInput, "Email Address : ");
 
-        /*
-         * This input is a special case
-         * First it validates the input to prevent crashes
-         * Then it checks if a user is over 18, which is required to create an account.
-         */
-        do
-        {
-            isAgeInputSanitized = true;
-
-            Console.Write("Age : ");
-
-            try
-            {
-                ageInput = int.Parse(Console.ReadLine());
-
-                if(ageInput < 0)
-                {
-                    isAgeInputSanitized = false;
-                    Console.WriteLine("Age cannot be negative. Please check your input and try again.");
-                }
-            }
-            catch
-            {
-                isAgeInputSanitized = false;
-                Console.WriteLine("Age must be an integer value. Please try again.");
-            }
-
-        } while (!isAgeInputSanitized);
+        ageInput = SanitizeInput(ageInput, "Age : ");
         
         //Checks if the user is over 18 and allowed to make an account.
         if(ageInput < 18)
@@ -178,10 +144,8 @@ internal class Program
             Console.WriteLine("Member created successfully.");
         }
 
-        
-        Console.WriteLine("(Please press 'Enter' to return to menu screen.)");
-
         //These lines allow for the user to see the error message before the screen is cleared, requiring an 'input' to continue.
+        Console.WriteLine("(Please press 'Enter' to return to menu screen.)");
         Console.ReadLine();
         Console.Clear();
 
@@ -198,11 +162,12 @@ internal class Program
         List<GymMember> gymMemberList = new List<GymMember>();
         JSONCommands jsonCommands = new JSONCommands();
 
-        int memberAge;
-
         string memberFirstName;
         string memberSurname;
         string memberID;
+
+        int memberAge;
+
 
         //UI Setup
         Console.WriteLine("========================================");
@@ -230,4 +195,61 @@ internal class Program
         Console.ReadLine();
         Console.Clear();
     }
+
+    /*     SanitizeInput() [STRING]
+     * Takes an input, makes sure its the correct type (string) 
+     * Makes sure it's not null, then returns that input.
+     * 
+     * _consoleMessage is to remind the user what the prompt is. e.g. "First Name : "
+     * could be an example of a _consoleMessage.
+    */
+    static string SanitizeInput(string _inputString, string _consoleMessage)
+    {
+        Console.Write(_consoleMessage);
+        _inputString = Console.ReadLine();
+
+        while (_inputString == "")
+        {
+            Console.WriteLine("Please make sure you've given an input. \n");
+
+            Console.Write(_consoleMessage);
+            _inputString = Console.ReadLine();
+        }
+
+        return _inputString;
+    }
+
+    /*     SanitizeInput() [INTEGER]
+     * Takes an input, makes sure its the correct type (integer) 
+     * Makes sure it's not below 0 and makes sure the program wont crash via try,catch.
+     * 
+     * _consoleMessage is to remind the user what the prompt is. e.g. "Age : "
+     * could be an example of a _consoleMessage.
+    */
+    static int SanitizeInput(int _inputInt, string _consoleMessage)
+    {
+        do
+        {
+            Console.Write(_consoleMessage);
+
+            try
+            {
+                _inputInt = int.Parse(Console.ReadLine());
+            }
+            catch
+            {
+                Console.WriteLine("Please make sure your input is a number. \n");
+                continue;
+            }
+
+            if(_inputInt < 0)
+            {
+                Console.WriteLine("Please make sure your input is greater than 0. \n");
+            }
+            
+        } while (_inputInt < 0);
+
+        return _inputInt;
+    }
+
 }

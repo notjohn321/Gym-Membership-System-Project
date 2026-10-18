@@ -13,7 +13,7 @@ namespace Gym_Membership_Program.Classes
         /*       SerializeGymMemberAccounts()
          *  Uses a foreach loop to serialize each of the provided GymMember objects
          *  Stores them in a string called JSONFile with additional variables to assist in formatting
-         *  GymMembersFile.json then gets JSONFile written into it.
+         *  GymMembersFile.json then gets the JSONFile string written into it.
         */
         public void SerializeGymMemberAccounts(List<GymMember> _gymMemberList)
         {
