@@ -16,11 +16,14 @@ namespace Gym_Membership_Program.Classes
         [JsonInclude] private string Surname { get; set; }
         [JsonInclude] private string EmailAddress { get; set; }
         [JsonInclude] private int Age { get; set; }
+        [JsonInclude] private string MembershipType { get; set; }
+        [JsonInclude] private decimal MembershipCost { get; set; }
+        [JsonInclude] private int FreeFitnessClassAmountPerMonth { get; set; } = 0;
 
         //This constructor without parameters is required for deserialization.
         public GymMember() { }
         //Constructor
-        public GymMember(string _MemberID, string _FirstName, string _Surname, string _EmailAddress, int _Age)
+        public GymMember(string _MemberID, string _FirstName, string _Surname, string _EmailAddress, int _Age, string _MembershipType)
         {
             //Pass the provided data into the classes attributes
             MemberID = _MemberID;
@@ -28,6 +31,29 @@ namespace Gym_Membership_Program.Classes
             Surname = _Surname;
             EmailAddress = _EmailAddress;
             Age = _Age;
+            MembershipType = _MembershipType;
+
+            //Manage Membership cost & Fitness Class amount.
+            switch (_MembershipType)
+            {
+                case "STANDARD":
+                    MembershipCost = 30m;
+                    break;
+
+                case "PREMIUM":
+                    MembershipCost = 45m;
+                    FreeFitnessClassAmountPerMonth = 1;
+                    break;
+
+                case "STUDENT":
+                    MembershipCost = 18m;
+                    break;
+
+                default:
+                    MembershipCost = 0m;
+                    Console.WriteLine("MEMBERSHIP TYPE NOT RECOGNIZED IN GymMember CONSTRUCTOR.");
+                    break;
+            }
         }
 
         //Getters
@@ -49,6 +75,16 @@ namespace Gym_Membership_Program.Classes
         public int getMemberAge()
         {
             return Age;
+        }
+
+        public string getMemberMembership()
+        {
+            return MembershipType;
+        }
+
+        public decimal getMembershipCost()
+        {
+            return MembershipCost;
         }
 
 
