@@ -240,16 +240,25 @@ internal class Program
         //Deserialize list of users
         gymMemberList = jsonCommands.DeSerializeGymMemberAccount();
 
-        //Iterate through list and output the relevant information
-        foreach(GymMember member in gymMemberList)
+        //Accounting for when no accounts are created yet.
+        if(gymMemberList.Count == 0)
         {
-            memberID = member.getMemberID();
-            memberFirstName = member.getMemberFirstName();
-            memberSurname = member.getMemberSurname();
-            memberMembership = FirstCharToUpper(member.getMemberMembership());
-            memberFee = member.getMembershipCost();
+            Console.Clear();
+            Console.WriteLine("No members currently registered.");
+        }
+        else
+        {
+            //Iterate through list and output the relevant information
+            foreach (GymMember member in gymMemberList)
+            {
+                memberID = member.getMemberID();
+                memberFirstName = member.getMemberFirstName();
+                memberSurname = member.getMemberSurname();
+                memberMembership = FirstCharToUpper(member.getMemberMembership());
+                memberFee = member.getMembershipCost();
 
-            Console.WriteLine($"  {memberID}    {memberFirstName} {memberSurname}      {memberMembership}    £{memberFee}");
+                Console.WriteLine($"  {memberID}    {memberFirstName} {memberSurname}      {memberMembership}    £{memberFee}");
+            }
         }
 
         //Allows the user to see the listed members, requiring an 'input' to continue
