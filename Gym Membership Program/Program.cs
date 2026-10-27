@@ -151,13 +151,13 @@ internal class Program
             //Alternative code calculating discount for Student Memberships
             if(membershipInput == "STUDENT")
             {
-                Console.WriteLine("Monthly Fee Before Discount: £20");
-                Console.WriteLine("Student Discount: £{0}", 20m * 0.1m);
-                Console.WriteLine("Monthly Membership Fee: £{0}", newMember.getMembershipCost());
+                Console.WriteLine("Monthly Fee Before Discount: \u00A320");
+                Console.WriteLine("Student Discount: \u00A3{0}", 20f * 0.1f);
+                Console.WriteLine("Monthly Membership Fee: \u00A3{0}", newMember.getMembershipCost());
             }
             else //Main code for all other memberships.
             {
-                Console.WriteLine("Monthy Fee: £{0}", newMember.getMembershipCost());
+                Console.WriteLine("Monthy Fee: \u00A3{0}", newMember.getMembershipCost());
             }
 
             Console.WriteLine("\nMember created successfully.");
@@ -189,14 +189,14 @@ internal class Program
         Console.WriteLine("========================================");
 
         Console.WriteLine("Standard");
-        Console.WriteLine("Monthly Fee: £30 \n");
+        Console.WriteLine("Monthly Fee: \u00A330 \n");
 
         Console.WriteLine("Premium");
-        Console.WriteLine("Monthly Fee: £45");
+        Console.WriteLine("Monthly Fee: \u00A345");
         Console.WriteLine("Free Fitness Class: 1 per month \n");
 
         Console.WriteLine("Student");
-        Console.WriteLine("Monthly Fee Before Discount: £20");
+        Console.WriteLine("Monthly Fee Before Discount: \u00A320");
         Console.WriteLine("Student Discount: 10% \n");
 
         //Do loop makes sure that a real option is selected.
@@ -257,7 +257,7 @@ internal class Program
                 memberMembership = FirstCharToUpper(member.getMemberMembership());
                 memberFee = member.getMembershipCost();
 
-                Console.WriteLine($"  {memberID}    {memberFirstName} {memberSurname}      {memberMembership}    £{memberFee}");
+                Console.WriteLine($"  {memberID}    {memberFirstName} {memberSurname}      {memberMembership}    \u00A3{memberFee}");
             }
         }
 
