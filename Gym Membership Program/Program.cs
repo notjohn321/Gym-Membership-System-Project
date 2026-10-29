@@ -33,12 +33,8 @@ internal class Program
             Console.WriteLine("0. Exit");
             Console.WriteLine("Please select an option:");
 
-            //Using try catch in case the user tries to input a value that isnt an integer.
-            try
-            {
-                userInput = int.Parse(Console.ReadLine());
-            }
-            catch
+            //If the parse for input fails then...
+            if(!int.TryParse(Console.ReadLine(), out userInput))
             {
                 //Clean up console and remind user what to do.
                 Console.Clear();
@@ -111,7 +107,7 @@ internal class Program
 
         Console.WriteLine("Please enter the following details. \n");
 
-        memberIDInput = SanitizeInput(memberIDInput, "Member ID : ");
+        memberIDInput = SanitizeMemberIDInput(memberIDInput, "Member ID : ");
 
         firstNameInput = SanitizeInput(firstNameInput, "First Name : ");
 
@@ -136,7 +132,7 @@ internal class Program
 
             //Populate a list of all the gym members
             List<GymMember> listOfMembers = new List<GymMember>();
-            listOfMembers = jsonCommands.DeSerializeGymMemberAccount();
+            listOfMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
             //Add the new member in and then save that to the GymMembersFile.json file.
             listOfMembers.Add(newMember);
@@ -238,7 +234,7 @@ internal class Program
         Console.WriteLine("--------------------------------------------------- \n");
 
         //Deserialize list of users
-        gymMemberList = jsonCommands.DeSerializeGymMemberAccount();
+        gymMemberList = jsonCommands.DeSerializeGymMemberAccounts();
 
         //Accounting for when no accounts are created yet.
         if(gymMemberList.Count == 0)
@@ -269,17 +265,18 @@ internal class Program
 
     /*     SanitizeInput() [STRING]
      * Takes an input, makes sure its the correct type (string) 
-     * Makes sure it's not null, then returns that input.
+     * Makes sure it's not null or white space, then returns that input.
      * 
      * _consoleMessage is to remind the user what the prompt is. e.g. "First Name : "
      * could be an example of a _consoleMessage.
     */
-    static string SanitizeInput(string _inputString, string _consoleMessage)
+    static string SanitizeInput(string? _inputString, string _consoleMessage)
     {
         Console.Write(_consoleMessage);
         _inputString = Console.ReadLine();
 
-        while (_inputString == "")
+        //Using string method to prevent WhiteSpace or null values from being accepted.
+        while (string.IsNullOrWhiteSpace(_inputString))
         {
             Console.WriteLine("Please make sure you've given an input. \n");
 
@@ -292,7 +289,7 @@ internal class Program
 
     /*     SanitizeInput() [INTEGER]
      * Takes an input, makes sure its the correct type (integer) 
-     * Makes sure it's not below 0 and makes sure the program wont crash via try,catch.
+     * Makes sure it's not below or equal to 0 and makes sure the program wont crash via int.TryParse.
      * 
      * _consoleMessage is to remind the user what the prompt is. e.g. "Age : "
      * could be an example of a _consoleMessage.
@@ -303,24 +300,95 @@ internal class Program
         {
             Console.Write(_consoleMessage);
 
-            try
-            {
-                _inputInt = int.Parse(Console.ReadLine());
-            }
-            catch
+            //If the parse fails, it will prompt the user again and inform them of the issue.
+            if(!int.TryParse(Console.ReadLine(), out _inputInt))
             {
                 Console.WriteLine("Please make sure your input is a number. \n");
                 continue;
             }
 
-            if(_inputInt < 0)
+            if(_inputInt <= 0)
             {
                 Console.WriteLine("Please make sure your input is greater than 0. \n");
             }
             
-        } while (_inputInt < 0);
+        } while (_inputInt <= 0);
 
         return _inputInt;
+    }
+
+    /*          SanitizeMemberIDInput()
+     * This specifically needs different rules to the previous SanitizeInput() methods
+     * Will make sure that the ID is at least 5 characters long and that it has a char at the start.
+     * Makes sure that the ID is always unique
+     * Will also prevent null or whitespace inputs including ones in the middle of the ID.
+    */
+    static string SanitizeMemberIDInput(string? _inputString, string _consoleMessage)
+    {
+        bool isValid = false;
+
+        //These will be required to ensure IDs are always unique
+        JSONCommands jsonCommands = new JSONCommands();
+        List<GymMember> gymMemberList = jsonCommands.DeSerializeGymMemberAccounts();
+        List<string> gymMemberIDList = new List<string>();
+
+        //Populate gymMemberIDList with all the members' IDs.
+        foreach(GymMember gymMember in gymMemberList)
+        {
+            gymMemberIDList.Add(gymMember.getMemberID());
+        }
+
+        //Prevents index out of bounds exception.
+        if(gymMemberIDList.Count == 0)
+        {
+            Console.WriteLine("(Member ID in format : M0001, M0002... Latest ID: 'none')");
+        }
+        else
+        {
+            Console.WriteLine("(Member ID in format : M0001, M0002... Latest ID: {0})", gymMemberIDList[gymMemberIDList.Count - 1]);
+        }
+
+        Console.Write(_consoleMessage);
+        _inputString = Console.ReadLine();
+
+        while (!isValid)
+        {
+            //All conditions are checked in a big if else statement to prevent any issues with validation.
+            if (string.IsNullOrWhiteSpace(_inputString))
+            {
+                Console.WriteLine("Please make sure you've given an input. \n");
+            }
+            else if (_inputString.Length < 5)
+            {
+                Console.WriteLine("Please make sure your input is at least 5 characters long. \n");
+            }
+            else if (!char.IsLetter(_inputString[0]))
+            {
+                Console.WriteLine("Please make sure the first character of your input is a letter. \n");
+            }
+            else if (_inputString.Contains(" "))
+            {
+                Console.WriteLine("Please make sure your input does not contain any spaces. \n");
+            }
+            else if (gymMemberIDList.Contains(_inputString))
+            {
+                Console.WriteLine("Please make sure your ID is unique. \n");
+            }
+            else
+            {
+                isValid = true;
+            }
+
+            //This block gets repeated in every branch of the if else statement so it's been moved outside.
+            if (!isValid)
+            {
+                Console.Write(_consoleMessage);
+                _inputString = Console.ReadLine();
+            }
+
+        }
+
+        return _inputString;
     }
 
     /*          FirstCharToUpper()

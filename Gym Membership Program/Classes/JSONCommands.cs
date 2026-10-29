@@ -48,11 +48,11 @@ namespace Gym_Membership_Program.Classes
             File.WriteAllText(accountFile, JSONFile);
         }
 
-        /*       DeSerializeGymMemberAccount()
+        /*       DeSerializeGymMemberAccounts()
          * Uses premade JsonSerializer library functions to convert 
          * GymMembersFile.json into a list of GymMember class instances.
         */
-        public List<GymMember> DeSerializeGymMemberAccount()
+        public List<GymMember> DeSerializeGymMemberAccounts()
         {
             //Variables
             string accountFile = "GymMembersFile.json";
