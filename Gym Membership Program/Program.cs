@@ -57,7 +57,7 @@ internal class Program
                     ListMembers();
                     break;
                 case 3:
-                    //SearchForMember();
+                    SearchForMember();
                     break;
                 case 4:
                     //UpdateMember();
@@ -153,7 +153,8 @@ internal class Program
             }
             else //Main code for all other memberships.
             {
-                Console.WriteLine("Monthy Fee: \u00A3{0}", newMember.getMembershipCost());
+                Console.WriteLine("Monthl0" +
+                    "y Fee: \u00A3{0}", newMember.getMembershipCost());
             }
 
             Console.WriteLine("\nMember created successfully.");
@@ -261,6 +262,76 @@ internal class Program
         Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
         Console.ReadLine();
         Console.Clear();
+    }
+
+    /*      SearchForMember()
+     * Allows for an input of a mmber's ID
+     * deserialize json file and try find ID
+     * if doesnt exist, display appropriate message
+     * if it does, display all member data
+     * also display membership data including free classes and discounts
+    */
+    static void SearchForMember()
+    {
+        string? userInput = "";
+        string memberID;
+        string memberFirstName;
+        string memberSurname;
+        string memberEmail;
+
+        int memberAge;
+
+        JSONCommands jsonCommands = new JSONCommands();
+
+        List<GymMember> gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
+
+        GymMember selectedMember = null;
+        
+        //UI Setup.
+        Console.WriteLine("========================================");
+        Console.WriteLine("         SEARCH FOR MEMBER");
+        Console.WriteLine("========================================");
+
+        userInput = SanitizeInput(userInput, "Please enter a Member's ID: ");
+
+        foreach(GymMember gymMember in gymMembers)
+        {
+            if(userInput == gymMember.getMemberID())
+            {
+                selectedMember = gymMember;
+                break;
+            }
+        }  
+
+        if(selectedMember == null)
+        {
+            Console.WriteLine("Member could not be found.");
+        }
+        else
+        {
+            //Makes way for the new UI
+            Console.Clear();
+
+            Console.WriteLine("========================================");
+            Console.WriteLine("         MEMBER DETAILS");
+            Console.WriteLine("========================================\n");
+
+            //Find all the relevant main attributes.
+            memberID = selectedMember.getMemberID();
+            memberFirstName = selectedMember.getMemberFirstName();
+            memberSurname = selectedMember.getMemberSurname();
+            memberAge = selectedMember.getMemberAge();
+            memberEmail = selectedMember.getMemberEmail();
+
+            Console.WriteLine($"Member ID: {memberID}");
+            Console.WriteLine($"First Name: {memberFirstName}");
+            Console.WriteLine($"Surname: {memberSurname}");
+            Console.WriteLine($"Age: {memberAge}");
+            Console.WriteLine($"Email Address: {memberEmail}");
+
+            //Find all the relevant membership attributes.
+        }
+        
     }
 
     /*     SanitizeInput() [STRING]
