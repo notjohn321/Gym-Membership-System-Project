@@ -36,6 +36,9 @@ internal class Program
             //If the parse for input fails then...
             if(!int.TryParse(Console.ReadLine(), out userInput))
             {
+                //Reset userInput value
+                userInput = -1;
+
                 //Clean up console and remind user what to do.
                 Console.Clear();
                 Console.WriteLine("Please enter a numeric value. \n");
@@ -60,7 +63,7 @@ internal class Program
                     SearchForMember();
                     break;
                 case 4:
-                    //UpdateMember();
+                    UpdateMember();
                     break;
                 case 5:
                     //RemoveMember();
@@ -80,6 +83,8 @@ internal class Program
         } while (userInput != 0 || userInput < 0 || userInput > 7);
         
     }
+
+    #region MENU FUNCTIONS
 
     /*           CreateMember()
      * Asks user for the required data to create a Member.
@@ -107,7 +112,7 @@ internal class Program
 
         Console.WriteLine("Please enter the following details. \n");
 
-        memberIDInput = SanitizeMemberIDInput(memberIDInput, "Member ID : ");
+        memberIDInput = SanitizeMemberIDInput(memberIDInput.ToUpper(), "Member ID : ");
 
         firstNameInput = SanitizeInput(firstNameInput, "First Name : ");
 
@@ -153,8 +158,7 @@ internal class Program
             }
             else //Main code for all other memberships.
             {
-                Console.WriteLine("Monthl0" +
-                    "y Fee: \u00A3{0}", newMember.getMembershipCost());
+                Console.WriteLine("Monthly Fee: \u00A3{0}", newMember.getMembershipCost());
             }
 
             Console.WriteLine("\nMember created successfully.");
@@ -165,47 +169,6 @@ internal class Program
         Console.ReadLine();
         Console.Clear();
 
-
-    }
-
-    /*      SelectMembership()
-     * Displays UI showing all available memberships
-     * Allows the user to input a membership
-     * Returns the membership that the user selected.
-    */
-    static string SelectMembership()
-    {
-        string userInput = "";
-
-        //Clear the console for the new UI.
-        Console.Clear();
-
-        //UI Setup.
-        Console.WriteLine("========================================");
-        Console.WriteLine("         SELECT MEMBERSHIP TYPE");
-        Console.WriteLine("========================================");
-
-        Console.WriteLine("Standard");
-        Console.WriteLine("Monthly Fee: \u00A330 \n");
-
-        Console.WriteLine("Premium");
-        Console.WriteLine("Monthly Fee: \u00A345");
-        Console.WriteLine("Free Fitness Class: 1 per month \n");
-
-        Console.WriteLine("Student");
-        Console.WriteLine("Monthly Fee Before Discount: \u00A320");
-        Console.WriteLine("Student Discount: 10% \n");
-
-        //Do loop makes sure that a real option is selected.
-        do
-        {
-            userInput = SanitizeInput(userInput, "PLease select an option: ");
-            userInput = userInput.ToUpper();    //ToUpper() is used to prevent case sensitivity.
-
-        } while(userInput != "STANDARD" && userInput != "PREMIUM" && userInput != "STUDENT");
-
-        //Returns the membership which the user selected.
-        return userInput;
 
     }
 
@@ -278,37 +241,38 @@ internal class Program
         string memberFirstName;
         string memberSurname;
         string memberEmail;
+        string memberMembership;
 
+        int membershipFreeFitnessClassAmountPerMonth;
         int memberAge;
+        int selectedMemberIndex = -1;
+
+        decimal membershipCost;
 
         JSONCommands jsonCommands = new JSONCommands();
 
         List<GymMember> gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
-        GymMember selectedMember = null;
+        GymMember? selectedMember = null;
         
         //UI Setup.
         Console.WriteLine("========================================");
-        Console.WriteLine("         SEARCH FOR MEMBER");
+        Console.WriteLine("         MEMBER DETAILS");
         Console.WriteLine("========================================");
 
-        userInput = SanitizeInput(userInput, "Please enter a Member's ID: ");
+        userInput = SanitizeInput(userInput, "Please enter a Member's ID: ").ToUpper();
 
-        foreach(GymMember gymMember in gymMembers)
-        {
-            if(userInput == gymMember.getMemberID())
-            {
-                selectedMember = gymMember;
-                break;
-            }
-        }  
+        //Find the selected member.
+        selectedMemberIndex = gymMembers.FindIndex(e => e.getMemberID() == userInput);
 
-        if(selectedMember == null)
+        if (selectedMemberIndex < 0)
         {
-            Console.WriteLine("Member could not be found.");
+            Console.WriteLine("Member does not exist.");
         }
         else
         {
+            selectedMember = gymMembers[selectedMemberIndex];
+
             //Makes way for the new UI
             Console.Clear();
 
@@ -327,12 +291,104 @@ internal class Program
             Console.WriteLine($"First Name: {memberFirstName}");
             Console.WriteLine($"Surname: {memberSurname}");
             Console.WriteLine($"Age: {memberAge}");
-            Console.WriteLine($"Email Address: {memberEmail}");
+            Console.WriteLine($"Email Address: {memberEmail}\n");
 
             //Find all the relevant membership attributes.
+            memberMembership = selectedMember.getMemberMembership();
+            membershipCost = selectedMember.getMembershipCost();
+            membershipFreeFitnessClassAmountPerMonth = selectedMember.getFreeFitnessClassAmountPerMonth();
+
+            Console.WriteLine($"Membership Type: {FirstCharToUpper(memberMembership)}");
+
+            //If student, show discount
+            if(memberMembership == "STUDENT")
+            {
+                Console.WriteLine("Monthly Fee Before Discount: \u00A320");
+                Console.WriteLine("Student Discount: \u00A32");
+            }
+
+            Console.WriteLine($"Monthly Membership Fee: \u00A3{membershipCost}");
+            Console.WriteLine($"Free Fitness Class: {membershipFreeFitnessClassAmountPerMonth} per month");
         }
-        
+
+        //Allows the user to see the listed member, requiring an 'input' to continue
+        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
+        Console.ReadLine();
+        Console.Clear();
+
     }
+
+    static void UpdateMember()
+    {
+        //Variables
+        string? userInput = "";
+        string memberMembership;
+
+        decimal membershipCost;
+
+        int selectedMemberIndex;
+
+        JSONCommands jsonCommands = new JSONCommands();
+
+        List<GymMember> gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
+
+        GymMember? selectedMember = null;
+
+        //UI Setup.
+        Console.WriteLine("========================================");
+        Console.WriteLine("             UPDATE MEMBER");
+        Console.WriteLine("========================================");
+
+        userInput = SanitizeInput(userInput, "Enter Member ID: ").ToUpper();
+
+        //Find the selected member.
+        selectedMemberIndex = gymMembers.FindIndex(e => e.getMemberID() == userInput);
+
+        if(selectedMemberIndex < 0)
+        {
+            Console.WriteLine("Member does not exist.");
+        }
+        else
+        {
+            selectedMember = gymMembers[selectedMemberIndex];
+
+            //Retrieve Membership Details.
+            memberMembership = selectedMember.getMemberMembership();
+            membershipCost = selectedMember.getMembershipCost();
+
+            Console.WriteLine("Member Found");
+            Console.WriteLine($"Current Membership: {FirstCharToUpper(memberMembership)}");
+            Console.WriteLine($"Monthly Fee: \u00A3{membershipCost}\n");
+            Console.ReadLine();
+
+            //Retrieve the new Membership that the user wants.
+            userInput = SelectMembership();
+
+            //Update selected member.
+            selectedMember.setMembership(userInput);
+
+            //Reintroduce selected member into list.
+            gymMembers[selectedMemberIndex] = selectedMember;
+
+            //Serialize the list and write to GymMembersFile.json
+            jsonCommands.SerializeGymMemberAccounts(gymMembers);
+
+            //Final UI.
+            Console.Clear();
+            Console.WriteLine($"Membership Type: {FirstCharToUpper(selectedMember.getMemberMembership())}");
+            Console.WriteLine($"Monthly Fee: \u00A3{selectedMember.getMembershipCost()}");
+            
+        }
+
+        //Allows the user to see the listed member, requiring an 'input' to continue
+        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
+        Console.ReadLine();
+        Console.Clear();
+    }
+
+    #endregion
+
+    #region SANITIZATION
 
     /*     SanitizeInput() [STRING]
      * Takes an input, makes sure its the correct type (string) 
@@ -420,7 +476,7 @@ internal class Program
         }
 
         Console.Write(_consoleMessage);
-        _inputString = Console.ReadLine();
+        _inputString = Console.ReadLine().ToUpper();
 
         while (!isValid)
         {
@@ -454,13 +510,17 @@ internal class Program
             if (!isValid)
             {
                 Console.Write(_consoleMessage);
-                _inputString = Console.ReadLine();
+                _inputString = Console.ReadLine().ToUpper();
             }
 
         }
 
         return _inputString;
     }
+
+    #endregion
+
+    #region FREQUENTLY USED FUNCTIONS
 
     /*          FirstCharToUpper()
      * Takes an input string and converts it to an array of characters.
@@ -479,4 +539,46 @@ internal class Program
 
     }
 
+    /*      SelectMembership()
+     * Displays UI showing all available memberships
+     * Allows the user to input a membership
+     * Returns the membership that the user selected.
+    */
+    static string SelectMembership()
+    {
+        string userInput = "";
+
+        //Clear the console for the new UI.
+        Console.Clear();
+
+        //UI Setup.
+        Console.WriteLine("========================================");
+        Console.WriteLine("         SELECT MEMBERSHIP TYPE");
+        Console.WriteLine("========================================");
+
+        Console.WriteLine("Standard");
+        Console.WriteLine("Monthly Fee: \u00A330 \n");
+
+        Console.WriteLine("Premium");
+        Console.WriteLine("Monthly Fee: \u00A345");
+        Console.WriteLine("Free Fitness Class: 1 per month \n");
+
+        Console.WriteLine("Student");
+        Console.WriteLine("Monthly Fee Before Discount: \u00A320");
+        Console.WriteLine("Student Discount: 10% \n");
+
+        //Do loop makes sure that a real option is selected.
+        do
+        {
+            userInput = SanitizeInput(userInput, "PLease select an option: ");
+            userInput = userInput.ToUpper();    //ToUpper() is used to prevent case sensitivity.
+
+        } while (userInput != "STANDARD" && userInput != "PREMIUM" && userInput != "STUDENT");
+
+        //Returns the membership which the user selected.
+        return userInput;
+
+    }
+
+    #endregion
 }

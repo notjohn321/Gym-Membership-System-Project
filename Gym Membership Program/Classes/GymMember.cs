@@ -31,9 +31,16 @@ namespace Gym_Membership_Program.Classes
             Surname = _Surname;
             EmailAddress = _EmailAddress;
             Age = _Age;
-            MembershipType = _MembershipType;
 
             //Manage Membership cost & Fitness Class amount.
+            setMembership(_MembershipType);
+        }
+
+        //Setters
+        public void setMembership(string _MembershipType)
+        {
+            MembershipType = _MembershipType;
+
             switch (_MembershipType)
             {
                 case "STANDARD":
@@ -50,8 +57,9 @@ namespace Gym_Membership_Program.Classes
                     break;
 
                 default:
+                    MembershipType = "ERROR";
                     MembershipCost = 0m;
-                    Console.WriteLine("MEMBERSHIP TYPE NOT RECOGNIZED IN GymMember CONSTRUCTOR.");
+                    Console.WriteLine("MEMBERSHIP TYPE NOT RECOGNIZED IN GymMember setMembership FUNCTION.");
                     break;
             }
         }
@@ -92,6 +100,10 @@ namespace Gym_Membership_Program.Classes
             return MembershipCost;
         }
 
+        public int getFreeFitnessClassAmountPerMonth()
+        {
+            return FreeFitnessClassAmountPerMonth;
+        }
 
     }
 }
