@@ -254,7 +254,9 @@ internal class Program
         List<GymMember> gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
         GymMember? selectedMember = null;
-        
+
+        Tuple<GymMember, int> selectedGymMemberAndIndex;
+
         //UI Setup.
         Console.WriteLine("========================================");
         Console.WriteLine("         MEMBER DETAILS");
@@ -262,8 +264,12 @@ internal class Program
 
         userInput = SanitizeInput(userInput, "Please enter a Member's ID: ").ToUpper();
 
-        //Find the selected member.
-        selectedMemberIndex = gymMembers.FindIndex(e => e.getMemberID() == userInput);
+        //Find member.
+        selectedGymMemberAndIndex = FindMember(userInput);
+
+        //Declare selected member and index.
+        selectedMember = selectedGymMemberAndIndex.Item1;
+        selectedMemberIndex = selectedGymMemberAndIndex.Item2;
 
         if (selectedMemberIndex < 0)
         {
@@ -318,6 +324,11 @@ internal class Program
 
     }
 
+    /*      UpdateMember()
+     * Takes a user input for Member ID, finds the relevant GymMember if exists
+     * Allows the user to pick a new membership for the selected GymMember
+     * Updates GymMembersFile.json to have the updated GymMember details.
+    */
     static void UpdateMember()
     {
         //Variables
@@ -326,13 +337,15 @@ internal class Program
 
         decimal membershipCost;
 
-        int selectedMemberIndex;
+        int selectedMemberIndex = -1;
+
+        GymMember selectedMember;
 
         JSONCommands jsonCommands = new JSONCommands();
 
         List<GymMember> gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
-        GymMember? selectedMember = null;
+        Tuple<GymMember, int> selectedGymMemberAndIndex;
 
         //UI Setup.
         Console.WriteLine("========================================");
@@ -341,17 +354,19 @@ internal class Program
 
         userInput = SanitizeInput(userInput, "Enter Member ID: ").ToUpper();
 
-        //Find the selected member.
-        selectedMemberIndex = gymMembers.FindIndex(e => e.getMemberID() == userInput);
+        //Find member.
+        selectedGymMemberAndIndex = FindMember(userInput);
 
-        if(selectedMemberIndex < 0)
+        //Declare selected member and index.
+        selectedMember = selectedGymMemberAndIndex.Item1;
+        selectedMemberIndex = selectedGymMemberAndIndex.Item2;
+
+        if(selectedMember == null)
         {
             Console.WriteLine("Member does not exist.");
         }
         else
         {
-            selectedMember = gymMembers[selectedMemberIndex];
-
             //Retrieve Membership Details.
             memberMembership = selectedMember.getMemberMembership();
             membershipCost = selectedMember.getMembershipCost();
@@ -359,6 +374,8 @@ internal class Program
             Console.WriteLine("Member Found");
             Console.WriteLine($"Current Membership: {FirstCharToUpper(memberMembership)}");
             Console.WriteLine($"Monthly Fee: \u00A3{membershipCost}\n");
+            Console.WriteLine("(Please press 'Enter' to pick a new membership.)");
+
             Console.ReadLine();
 
             //Retrieve the new Membership that the user wants.
@@ -578,6 +595,32 @@ internal class Program
         //Returns the membership which the user selected.
         return userInput;
 
+    }
+
+    /*                  FindMember()
+     * Takes a member ID as an input and returns a GymMember object that has the same MemberID
+     * Additionally returns the index that it is found at within GymMembersFile.json
+    */
+    static Tuple<GymMember, int> FindMember(string _memberIDInput)
+    {
+        //Variables.
+        int selectedMemberIndex = -1;
+
+        JSONCommands jsonCommands = new JSONCommands();
+
+        GymMember? selectedMember = null;
+
+        List<GymMember> gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
+
+        //Find the selected member's index.
+        selectedMemberIndex = gymMembers.FindIndex(e => e.getMemberID() == _memberIDInput);
+
+        if(selectedMemberIndex >= 0)
+        {
+            selectedMember = gymMembers[selectedMemberIndex];
+        }
+
+        return new Tuple<GymMember, int>(selectedMember, selectedMemberIndex);
     }
 
     #endregion
