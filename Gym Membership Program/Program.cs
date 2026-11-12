@@ -738,7 +738,7 @@ internal class Program
 
         GymMember? selectedMember = null;
 
-        List<GymMember> gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
+        List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
         //Find the selected member's index.
         selectedMemberIndex = gymMembers.FindIndex(e => e.getMemberID() == _memberIDInput);
