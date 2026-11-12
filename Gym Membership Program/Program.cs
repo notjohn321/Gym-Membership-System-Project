@@ -66,13 +66,13 @@ internal class Program
                     UpdateMember();
                     break;
                 case 5:
-                    //RemoveMember();
+                    RemoveMember();
                     break;
                 case 6:
-                    //MembershipSummary();
+                    MembershipSummary();
                     break;
                 case 7:
-                    //MembershipDetails();
+                    MembershipDetails();
                     break;
                 default:
                     //Remind user on what to do.
@@ -136,7 +136,7 @@ internal class Program
             GymMember newMember = new GymMember(memberIDInput, firstNameInput, surnameInput, emailInput, ageInput, membershipInput);
 
             //Populate a list of all the gym members
-            List<GymMember> listOfMembers = new List<GymMember>();
+            List<GymMember>? listOfMembers = new List<GymMember>();
             listOfMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
             //Add the new member in and then save that to the GymMembersFile.json file.
@@ -179,7 +179,7 @@ internal class Program
     static void ListMembers()
     {
         //Variables
-        List<GymMember> gymMemberList = new List<GymMember>();
+        List<GymMember>? gymMemberList = new List<GymMember>();
         JSONCommands jsonCommands = new JSONCommands();
 
         string memberFirstName;
@@ -251,7 +251,7 @@ internal class Program
 
         JSONCommands jsonCommands = new JSONCommands();
 
-        List<GymMember> gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
+        List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
         GymMember? selectedMember = null;
 
@@ -343,7 +343,7 @@ internal class Program
 
         JSONCommands jsonCommands = new JSONCommands();
 
-        List<GymMember> gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
+        List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
         Tuple<GymMember, int> selectedGymMemberAndIndex;
 
@@ -398,6 +398,126 @@ internal class Program
         }
 
         //Allows the user to see the listed member, requiring an 'input' to continue
+        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
+        Console.ReadLine();
+        Console.Clear();
+    }
+
+    /*          RemoveMember()
+     * Takes in a member ID as an input
+     * Finds relevant GymMember if exists
+     * Removes that GymMember from the list and updates GymMembersFile.json
+    */
+    static void RemoveMember()
+    {
+        string? userInput = "";
+
+        int selectedMemberIndex = -1;
+        GymMember? selectedMember = null;
+
+        JSONCommands jsonCommands = new JSONCommands();
+
+        List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
+
+        Tuple<GymMember, int> selectedGymMemberAndIndex;
+
+        //UI Setup.
+        Console.WriteLine("========================================");
+        Console.WriteLine("         REMOVE MEMBER");
+        Console.WriteLine("========================================");
+
+        if(gymMembers.Count == 0)
+        {
+            Console.WriteLine("No members currently registered.");
+        }
+        else
+        {
+            userInput = SanitizeInput(userInput, "Please enter a Member's ID: ").ToUpper();
+
+            //Find member.
+            selectedGymMemberAndIndex = FindMember(userInput);
+
+            //Declare selected member and index.
+            selectedMember = selectedGymMemberAndIndex.Item1;
+            selectedMemberIndex = selectedGymMemberAndIndex.Item2;
+
+            if (selectedMemberIndex < 0)
+            {
+                Console.WriteLine("Member does not exist.");
+            }
+            else
+            {
+                gymMembers.RemoveAt(selectedMemberIndex);
+
+                jsonCommands.SerializeGymMemberAccounts(gymMembers);
+
+                Console.WriteLine("Member removed successfully.");
+            }
+        }
+
+        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
+        Console.ReadLine();
+        Console.Clear();
+    }
+
+    /*          MembershipSummary()
+     * Mathematically finds the sums of the members
+     * Also finds the total monthly and annual income from memberships.
+    */
+    static void MembershipSummary()
+    {
+        //Variables.
+        int totalMembers;
+        int standardMembers;
+        int premiumMembers;
+        int studentMembers;
+
+        decimal monthlyMembershipIncome = 0m;
+        decimal annualMembershipIncome = 0m;
+
+        JSONCommands jsonCommands = new JSONCommands();
+
+        List<GymMember>? gymMemberList = jsonCommands.DeSerializeGymMemberAccounts();
+
+        //Membership Counting
+        totalMembers = gymMemberList.Count();
+        standardMembers = gymMemberList.Count(m => m.getMemberMembership() == "STANDARD");
+        premiumMembers = gymMemberList.Count(m => m.getMemberMembership() == "PREMIUM");
+        studentMembers = gymMemberList.Count(m => m.getMemberMembership() == "STUDENT");
+
+        //Membership Price Counting
+        monthlyMembershipIncome = (standardMembers*30m) + (premiumMembers * 45m) + (studentMembers * 18m);
+        annualMembershipIncome = monthlyMembershipIncome * 12m;
+
+        //UI Setup.
+        Console.WriteLine("========================================");
+        Console.WriteLine("         MEMBERSHIP SUMMARY");
+        Console.WriteLine("========================================");
+
+        Console.WriteLine($"Total Members: {totalMembers}");
+        Console.WriteLine($"Standard Members: {standardMembers}");
+        Console.WriteLine($"Premium Members: {premiumMembers}");
+        Console.WriteLine($"Student Members: {studentMembers}");
+        Console.WriteLine($"Total Monthly Membership Income: £{monthlyMembershipIncome:F2}");
+        Console.WriteLine($"Total Annual Membership Income: £{annualMembershipIncome:F2}");
+
+        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
+        Console.ReadLine();
+        Console.Clear();
+    }
+
+    /*      MembershipDetails()
+     * Specifically displays DisplayMemberships() under the title of "Membership Details".
+    */
+    static void MembershipDetails()
+    {
+        //UI Setup.
+        Console.WriteLine("========================================");
+        Console.WriteLine("         MEMBERSHIP DETAILS");
+        Console.WriteLine("========================================");
+
+        DisplayMemberships();
+
         Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
         Console.ReadLine();
         Console.Clear();
@@ -473,8 +593,8 @@ internal class Program
 
         //These will be required to ensure IDs are always unique
         JSONCommands jsonCommands = new JSONCommands();
-        List<GymMember> gymMemberList = jsonCommands.DeSerializeGymMemberAccounts();
-        List<string> gymMemberIDList = new List<string>();
+        List<GymMember>? gymMemberList = jsonCommands.DeSerializeGymMemberAccounts();
+        List<string>? gymMemberIDList = new List<string>();
 
         //Populate gymMemberIDList with all the members' IDs.
         foreach(GymMember gymMember in gymMemberList)
@@ -556,23 +676,12 @@ internal class Program
 
     }
 
-    /*      SelectMembership()
+    /*      DisplayMemberships()
      * Displays UI showing all available memberships
-     * Allows the user to input a membership
-     * Returns the membership that the user selected.
     */
-    static string SelectMembership()
-    {
-        string userInput = "";
-
-        //Clear the console for the new UI.
-        Console.Clear();
-
+    static void DisplayMemberships()
+    { 
         //UI Setup.
-        Console.WriteLine("========================================");
-        Console.WriteLine("         SELECT MEMBERSHIP TYPE");
-        Console.WriteLine("========================================");
-
         Console.WriteLine("Standard");
         Console.WriteLine("Monthly Fee: \u00A330 \n");
 
@@ -583,6 +692,25 @@ internal class Program
         Console.WriteLine("Student");
         Console.WriteLine("Monthly Fee Before Discount: \u00A320");
         Console.WriteLine("Student Discount: 10% \n");
+    }
+
+    /*      SelectMembership()
+     * Allows the user to input a membership
+     * Returns the membership that the user selected.
+    */
+    static string SelectMembership()
+    {
+        string userInput = "";
+
+        Console.Clear();
+
+        //UI Setup.
+        Console.WriteLine("========================================");
+        Console.WriteLine("         SELECT MEMBERSHIP TYPE");
+        Console.WriteLine("========================================");
+
+        //Display list of all memberships.
+        DisplayMemberships();
 
         //Do loop makes sure that a real option is selected.
         do

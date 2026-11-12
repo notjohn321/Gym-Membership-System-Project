@@ -37,6 +37,10 @@ namespace Gym_Membership_Program.Classes
         }
 
         //Setters
+
+        /*      setMembership()
+         * Given a membership type, uses a switch case to set the membership cost and free fitness class amount per month.
+        */
         public void setMembership(string _MembershipType)
         {
             MembershipType = _MembershipType;
@@ -69,7 +73,7 @@ namespace Gym_Membership_Program.Classes
         {
             return MemberID;
         }
-        
+
         public string getMemberFirstName()
         {
             return FirstName;
