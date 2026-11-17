@@ -16,14 +16,12 @@ namespace Gym_Membership_Program.Classes
         [JsonInclude] private string Surname { get; set; }
         [JsonInclude] private string EmailAddress { get; set; }
         [JsonInclude] private int Age { get; set; }
-        [JsonInclude] private string MembershipType { get; set; }
-        [JsonInclude] private decimal MembershipCost { get; set; }
-        [JsonInclude] private int FreeFitnessClassAmountPerMonth { get; set; } = 0;
+        [JsonInclude] private GymMembership GymMembership { get; set; }
 
         //This constructor without parameters is required for deserialization.
         public GymMember() { }
         //Constructor
-        public GymMember(string _MemberID, string _FirstName, string _Surname, string _EmailAddress, int _Age, string _MembershipType)
+        public GymMember(string _MemberID, string _FirstName, string _Surname, string _EmailAddress, int _Age, GymMembership _GymMembership)
         {
             //Pass the provided data into the classes attributes
             MemberID = _MemberID;
@@ -31,41 +29,13 @@ namespace Gym_Membership_Program.Classes
             Surname = _Surname;
             EmailAddress = _EmailAddress;
             Age = _Age;
-
-            //Manage Membership cost & Fitness Class amount.
-            setMembership(_MembershipType);
+            GymMembership = _GymMembership;
         }
-
+     
         //Setters
-
-        /*      setMembership()
-         * Given a membership type, uses a switch case to set the membership cost and free fitness class amount per month.
-        */
-        public void setMembership(string _MembershipType)
+        public void setGymMembership(GymMembership _GymMembership)
         {
-            MembershipType = _MembershipType;
-
-            switch (_MembershipType)
-            {
-                case "STANDARD":
-                    MembershipCost = 30m;
-                    break;
-
-                case "PREMIUM":
-                    MembershipCost = 45m;
-                    FreeFitnessClassAmountPerMonth = 1;
-                    break;
-
-                case "STUDENT":
-                    MembershipCost = 18m;
-                    break;
-
-                default:
-                    MembershipType = "ERROR";
-                    MembershipCost = 0m;
-                    Console.WriteLine("MEMBERSHIP TYPE NOT RECOGNIZED IN GymMember setMembership FUNCTION.");
-                    break;
-            }
+            GymMembership = _GymMembership;
         }
 
         //Getters
@@ -94,20 +64,9 @@ namespace Gym_Membership_Program.Classes
             return Age;
         }
 
-        public string getMemberMembership()
+        public GymMembership getGymMembership()
         {
-            return MembershipType;
+            return GymMembership;
         }
-
-        public decimal getMembershipCost()
-        {
-            return MembershipCost;
-        }
-
-        public int getFreeFitnessClassAmountPerMonth()
-        {
-            return FreeFitnessClassAmountPerMonth;
-        }
-
     }
 }

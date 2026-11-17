@@ -20,9 +20,8 @@ internal class Program
         do
         {
             //Display Menu
-            Console.WriteLine("========================================");
-            Console.WriteLine("         GYM MEMBERSHIP SYSTEM");
-            Console.WriteLine("========================================");
+            DisplayHeading("Gym Membership System");
+
             Console.WriteLine("1. Create Member");
             Console.WriteLine("2. List Members");
             Console.WriteLine("3. Search for Member");
@@ -106,9 +105,7 @@ internal class Program
         JSONCommands jsonCommands = new JSONCommands();
 
         //UI Setup
-        Console.WriteLine("========================================");
-        Console.WriteLine("             CREATE MEMBER");
-        Console.WriteLine("========================================");
+        DisplayHeading("Create Member");
 
         Console.WriteLine("Please enter the following details. \n");
 
@@ -130,10 +127,14 @@ internal class Program
         }
         else
         {
+            //Lets the user choose which membership they want.
             membershipInput = SelectMembership();
 
+            //Create GymMembership object
+            GymMembership newGymMembership = new GymMembership(membershipInput);
+
             //Create GymMember object
-            GymMember newMember = new GymMember(memberIDInput, firstNameInput, surnameInput, emailInput, ageInput, membershipInput);
+            GymMember newMember = new GymMember(memberIDInput, firstNameInput, surnameInput, emailInput, ageInput, newGymMembership);
 
             //Populate a list of all the gym members
             List<GymMember>? listOfMembers = new List<GymMember>();
@@ -154,11 +155,11 @@ internal class Program
             {
                 Console.WriteLine("Monthly Fee Before Discount: \u00A320");
                 Console.WriteLine("Student Discount: \u00A3{0}", 20f * 0.1f);
-                Console.WriteLine("Monthly Membership Fee: \u00A3{0}", newMember.getMembershipCost());
+                Console.WriteLine("Monthly Membership Fee: \u00A3{0}", newGymMembership.getMembershipCost());
             }
             else //Main code for all other memberships.
             {
-                Console.WriteLine("Monthly Fee: \u00A3{0}", newMember.getMembershipCost());
+                Console.WriteLine("Monthly Fee: \u00A3{0}", newGymMembership.getMembershipCost());
             }
 
             Console.WriteLine("\nMember created successfully.");
@@ -168,7 +169,6 @@ internal class Program
         Console.WriteLine("(Please press 'Enter' to return to menu screen.)");
         Console.ReadLine();
         Console.Clear();
-
 
     }
 
@@ -191,9 +191,7 @@ internal class Program
 
 
         //UI Setup
-        Console.WriteLine("========================================");
-        Console.WriteLine("             LIST MEMBERS");
-        Console.WriteLine("======================================== \n");
+        DisplayHeading("List Members");
         Console.WriteLine("   ID        Name               Membership     Fee \n");
         Console.WriteLine("--------------------------------------------------- \n");
 
@@ -211,11 +209,17 @@ internal class Program
             //Iterate through list and output the relevant information
             foreach (GymMember member in gymMemberList)
             {
+                //Get Gym Membership from Member
+                GymMembership membership = member.getGymMembership();
+
+                //Member Attributes
                 memberID = member.getMemberID();
                 memberFirstName = member.getMemberFirstName();
                 memberSurname = member.getMemberSurname();
-                memberMembership = FirstCharToUpper(member.getMemberMembership());
-                memberFee = member.getMembershipCost();
+
+                //Membership Attributes
+                memberMembership = FirstCharToUpper(membership.getMembershipType());
+                memberFee = membership.getMembershipCost();
 
                 Console.WriteLine($"  {memberID}    {memberFirstName} {memberSurname}      {memberMembership}    \u00A3{memberFee}");
             }
@@ -255,12 +259,12 @@ internal class Program
 
         GymMember? selectedMember = null;
 
+        GymMembership? selectedMembersMembership = null;
+
         Tuple<GymMember, int> selectedGymMemberAndIndex;
 
         //UI Setup.
-        Console.WriteLine("========================================");
-        Console.WriteLine("         MEMBER DETAILS");
-        Console.WriteLine("========================================");
+        DisplayHeading("Member Details");
 
         userInput = SanitizeInput(userInput, "Please enter a Member's ID: ").ToUpper();
 
@@ -277,32 +281,34 @@ internal class Program
         }
         else
         {
+            //Define the selected Member
             selectedMember = gymMembers[selectedMemberIndex];
+
+            //Find that member's membership
+            selectedMembersMembership = selectedMember.getGymMembership();
 
             //Makes way for the new UI
             Console.Clear();
 
-            Console.WriteLine("========================================");
-            Console.WriteLine("         MEMBER DETAILS");
-            Console.WriteLine("========================================\n");
+            DisplayHeading("Member Details");
 
-            //Find all the relevant main attributes.
+            //Find all the relevant member attributes.
             memberID = selectedMember.getMemberID();
             memberFirstName = selectedMember.getMemberFirstName();
             memberSurname = selectedMember.getMemberSurname();
             memberAge = selectedMember.getMemberAge();
             memberEmail = selectedMember.getMemberEmail();
 
+            //Find all the relevant membership attributes
+            memberMembership = selectedMembersMembership.getMembershipType();
+            membershipCost = selectedMembersMembership.getMembershipCost();
+            membershipFreeFitnessClassAmountPerMonth = selectedMembersMembership.getFreeFitnessClassAmountPerMonth();
+
             Console.WriteLine($"Member ID: {memberID}");
             Console.WriteLine($"First Name: {memberFirstName}");
             Console.WriteLine($"Surname: {memberSurname}");
             Console.WriteLine($"Age: {memberAge}");
             Console.WriteLine($"Email Address: {memberEmail}\n");
-
-            //Find all the relevant membership attributes.
-            memberMembership = selectedMember.getMemberMembership();
-            membershipCost = selectedMember.getMembershipCost();
-            membershipFreeFitnessClassAmountPerMonth = selectedMember.getFreeFitnessClassAmountPerMonth();
 
             Console.WriteLine($"Membership Type: {FirstCharToUpper(memberMembership)}");
 
@@ -341,6 +347,8 @@ internal class Program
 
         GymMember selectedMember;
 
+        GymMembership selectedMembersMembership;
+
         JSONCommands jsonCommands = new JSONCommands();
 
         List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
@@ -348,9 +356,7 @@ internal class Program
         Tuple<GymMember, int> selectedGymMemberAndIndex;
 
         //UI Setup.
-        Console.WriteLine("========================================");
-        Console.WriteLine("             UPDATE MEMBER");
-        Console.WriteLine("========================================");
+        DisplayHeading("Update Member");
 
         userInput = SanitizeInput(userInput, "Enter Member ID: ").ToUpper();
 
@@ -368,8 +374,10 @@ internal class Program
         else
         {
             //Retrieve Membership Details.
-            memberMembership = selectedMember.getMemberMembership();
-            membershipCost = selectedMember.getMembershipCost();
+            selectedMembersMembership = selectedMember.getGymMembership();
+
+            memberMembership = selectedMembersMembership.getMembershipType();
+            membershipCost = selectedMembersMembership.getMembershipCost();
 
             Console.WriteLine("Member Found");
             Console.WriteLine($"Current Membership: {FirstCharToUpper(memberMembership)}");
@@ -381,8 +389,11 @@ internal class Program
             //Retrieve the new Membership that the user wants.
             userInput = SelectMembership();
 
-            //Update selected member.
-            selectedMember.setMembership(userInput);
+            //Update membership.
+            selectedMembersMembership.setMembershipType(userInput);
+
+            //Update selected member's membership.
+            selectedMember.setGymMembership(selectedMembersMembership);
 
             //Reintroduce selected member into list.
             gymMembers[selectedMemberIndex] = selectedMember;
@@ -392,8 +403,8 @@ internal class Program
 
             //Final UI.
             Console.Clear();
-            Console.WriteLine($"Membership Type: {FirstCharToUpper(selectedMember.getMemberMembership())}");
-            Console.WriteLine($"Monthly Fee: \u00A3{selectedMember.getMembershipCost()}");
+            Console.WriteLine($"Membership Type: {FirstCharToUpper(selectedMembersMembership.getMembershipType())}");
+            Console.WriteLine($"Monthly Fee: \u00A3{selectedMembersMembership.getMembershipCost()}");
             
         }
 
@@ -422,11 +433,9 @@ internal class Program
         Tuple<GymMember, int> selectedGymMemberAndIndex;
 
         //UI Setup.
-        Console.WriteLine("========================================");
-        Console.WriteLine("         REMOVE MEMBER");
-        Console.WriteLine("========================================");
+        DisplayHeading("Remove Member");
 
-        if(gymMembers.Count == 0)
+        if (gymMembers.Count == 0)
         {
             Console.WriteLine("No members currently registered.");
         }
@@ -481,18 +490,16 @@ internal class Program
 
         //Membership Counting
         totalMembers = gymMemberList.Count();
-        standardMembers = gymMemberList.Count(m => m.getMemberMembership() == "STANDARD");
-        premiumMembers = gymMemberList.Count(m => m.getMemberMembership() == "PREMIUM");
-        studentMembers = gymMemberList.Count(m => m.getMemberMembership() == "STUDENT");
+        standardMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "STANDARD");
+        premiumMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "PREMIUM");
+        studentMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "STUDENT");
 
         //Membership Price Counting
         monthlyMembershipIncome = (standardMembers*30m) + (premiumMembers * 45m) + (studentMembers * 18m);
         annualMembershipIncome = monthlyMembershipIncome * 12m;
 
         //UI Setup.
-        Console.WriteLine("========================================");
-        Console.WriteLine("         MEMBERSHIP SUMMARY");
-        Console.WriteLine("========================================");
+        DisplayHeading("Membership Summary");
 
         Console.WriteLine($"Total Members: {totalMembers}");
         Console.WriteLine($"Standard Members: {standardMembers}");
@@ -512,9 +519,7 @@ internal class Program
     static void MembershipDetails()
     {
         //UI Setup.
-        Console.WriteLine("========================================");
-        Console.WriteLine("         MEMBERSHIP DETAILS");
-        Console.WriteLine("========================================");
+        DisplayHeading("Membership Details");
 
         DisplayMemberships();
 
@@ -657,6 +662,38 @@ internal class Program
 
     #endregion
 
+    #region UI
+    /*          DisplayHeading()
+     *  Takes a heading as a parameter and displays it.
+     *  Made this a seperate function to prevent inconsistencies and reduce code.
+    */
+    static void DisplayHeading(string _heading)
+    {
+        Console.WriteLine("==========================================");
+        Console.WriteLine($"          {_heading.ToUpper()}");
+        Console.WriteLine("==========================================");
+    }
+
+    /*          DisplayMemberships()
+     *  Displays UI showing all available memberships
+    */
+    static void DisplayMemberships()
+    {
+        //UI Setup.
+        Console.WriteLine("Standard");
+        Console.WriteLine("Monthly Fee: \u00A330 \n");
+
+        Console.WriteLine("Premium");
+        Console.WriteLine("Monthly Fee: \u00A345");
+        Console.WriteLine("Free Fitness Class: 1 per month \n");
+
+        Console.WriteLine("Student");
+        Console.WriteLine("Monthly Fee Before Discount: \u00A320");
+        Console.WriteLine("Student Discount: 10% \n");
+    }
+
+    #endregion
+
     #region FREQUENTLY USED FUNCTIONS
 
     /*          FirstCharToUpper()
@@ -676,24 +713,6 @@ internal class Program
 
     }
 
-    /*      DisplayMemberships()
-     * Displays UI showing all available memberships
-    */
-    static void DisplayMemberships()
-    { 
-        //UI Setup.
-        Console.WriteLine("Standard");
-        Console.WriteLine("Monthly Fee: \u00A330 \n");
-
-        Console.WriteLine("Premium");
-        Console.WriteLine("Monthly Fee: \u00A345");
-        Console.WriteLine("Free Fitness Class: 1 per month \n");
-
-        Console.WriteLine("Student");
-        Console.WriteLine("Monthly Fee Before Discount: \u00A320");
-        Console.WriteLine("Student Discount: 10% \n");
-    }
-
     /*      SelectMembership()
      * Allows the user to input a membership
      * Returns the membership that the user selected.
@@ -705,9 +724,7 @@ internal class Program
         Console.Clear();
 
         //UI Setup.
-        Console.WriteLine("========================================");
-        Console.WriteLine("         SELECT MEMBERSHIP TYPE");
-        Console.WriteLine("========================================");
+        DisplayHeading("Select Membership Type");
 
         //Display list of all memberships.
         DisplayMemberships();
