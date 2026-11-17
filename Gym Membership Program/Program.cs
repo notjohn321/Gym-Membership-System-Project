@@ -141,7 +141,7 @@ internal class Program
             listOfMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
             //Add the new member in and then save that to the GymMembersFile.json file.
-            listOfMembers.Add(newMember);
+            listOfMembers!.Add(newMember);
             jsonCommands.SerializeGymMemberAccounts(listOfMembers);
 
             //Clear Console to make room for new UI.
@@ -196,7 +196,7 @@ internal class Program
         gymMemberList = jsonCommands.DeSerializeGymMemberAccounts();
 
         //Accounting for when no accounts are created yet.
-        if(gymMemberList.Count == 0)
+        if(gymMemberList!.Count == 0)
         {
             Console.Clear();
             Console.WriteLine("No members currently registered.");
@@ -277,7 +277,7 @@ internal class Program
         else
         {
             //Define the selected Member
-            selectedMember = gymMembers[selectedMemberIndex];
+            selectedMember = gymMembers![selectedMemberIndex];
 
             //Find that member's membership
             selectedMembersMembership = selectedMember.getGymMembership();
@@ -389,7 +389,7 @@ internal class Program
             selectedMember.setGymMembership(selectedMembersMembership);
 
             //Reintroduce selected member into list.
-            gymMembers[selectedMemberIndex] = selectedMember;
+            gymMembers![selectedMemberIndex] = selectedMember;
 
             //Serialize the list and write to GymMembersFile.json
             jsonCommands.SerializeGymMemberAccounts(gymMembers);
@@ -426,7 +426,7 @@ internal class Program
         //UI Setup.
         DisplayHeading("Remove Member");
 
-        if (gymMembers.Count == 0)
+        if (gymMembers!.Count == 0)
         {
             Console.WriteLine("No members currently registered.");
         }
@@ -590,7 +590,7 @@ internal class Program
         List<string>? gymMemberIDList = new List<string>();
 
         //Populate gymMemberIDList with all the members' IDs.
-        foreach(GymMember gymMember in gymMemberList)
+        foreach(GymMember gymMember in gymMemberList!)
         {
             gymMemberIDList.Add(gymMember.getMemberID());
         }
@@ -606,7 +606,7 @@ internal class Program
         }
 
         Console.Write(_consoleMessage);
-        _inputString = Console.ReadLine().ToUpper();
+        _inputString = Console.ReadLine()!.ToUpper();
 
         while (!isValid)
         {
@@ -640,7 +640,7 @@ internal class Program
             if (!isValid)
             {
                 Console.Write(_consoleMessage);
-                _inputString = Console.ReadLine().ToUpper();
+                _inputString = Console.ReadLine()!.ToUpper();
             }
 
         }
@@ -757,7 +757,7 @@ internal class Program
         List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
         //Find the selected member's index.
-        selectedMemberIndex = gymMembers.FindIndex(e => e.getMemberID() == _memberIDInput);
+        selectedMemberIndex = gymMembers!.FindIndex(e => e.getMemberID() == _memberIDInput);
 
         if(selectedMemberIndex >= 0)
         {
