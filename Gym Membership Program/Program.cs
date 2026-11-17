@@ -182,6 +182,7 @@ internal class Program
 
         string memberFirstName;
         string memberSurname;
+        string memberFullName;
         string memberID;
         string memberMembership;
 
@@ -214,11 +215,14 @@ internal class Program
                 memberFirstName = member.getMemberFirstName();
                 memberSurname = member.getMemberSurname();
 
+                memberFullName = memberFirstName + " " + memberSurname;
+
                 //Membership Attributes
                 memberMembership = FirstCharToUpper(membership.getMembershipType());
                 memberFee = membership.getMembershipCost();
 
-                Console.WriteLine($"  {memberID}    {memberFirstName} {memberSurname}      {memberMembership}    \u00A3{memberFee}");
+                //Formatting string, makes sure that no matter what input, it will always be displayed roughly evenly.
+                Console.WriteLine($"  {memberID, -10}{memberFullName, -21}{memberMembership, -13}{memberFee,3:C}");
             }
         }
 
@@ -619,6 +623,10 @@ internal class Program
             {
                 Console.WriteLine("Please make sure your input is at least 5 characters long. \n");
             }
+            else if (_inputString.Length > 9)
+            {
+                Console.WriteLine("Please make sure your input is below 10 characters long. \n");
+            }
             else if (!char.IsLetter(_inputString[0]))
             {
                 Console.WriteLine("Please make sure the first character of your input is a letter. \n");
@@ -651,6 +659,7 @@ internal class Program
     #endregion
 
     #region UI
+
     /*          DisplayHeading()
      *  Takes a heading as a parameter and displays it.
      *  Made this a seperate function to prevent inconsistencies and reduce code.
