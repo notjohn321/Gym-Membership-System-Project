@@ -165,10 +165,8 @@ internal class Program
             Console.WriteLine("\nMember created successfully.");
         }
 
-        //These lines allow for the user to see the error message before the screen is cleared, requiring an 'input' to continue.
-        Console.WriteLine("(Please press 'Enter' to return to menu screen.)");
-        Console.ReadLine();
-        Console.Clear();
+        //Displays return to menu message.
+        DisplayReturnToMenu();
 
     }
 
@@ -188,7 +186,6 @@ internal class Program
         string memberMembership;
 
         decimal memberFee;
-
 
         //UI Setup
         DisplayHeading("List Members");
@@ -225,10 +222,8 @@ internal class Program
             }
         }
 
-        //Allows the user to see the listed members, requiring an 'input' to continue
-        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
-        Console.ReadLine();
-        Console.Clear();
+        //Displays return to menu message.
+        DisplayReturnToMenu();
     }
 
     /*      SearchForMember()
@@ -323,10 +318,8 @@ internal class Program
             Console.WriteLine($"Free Fitness Class: {membershipFreeFitnessClassAmountPerMonth} per month");
         }
 
-        //Allows the user to see the listed member, requiring an 'input' to continue
-        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
-        Console.ReadLine();
-        Console.Clear();
+        //Displays return to menu message.
+        DisplayReturnToMenu();
 
     }
 
@@ -408,10 +401,8 @@ internal class Program
             
         }
 
-        //Allows the user to see the listed member, requiring an 'input' to continue
-        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
-        Console.ReadLine();
-        Console.Clear();
+        //Displays return to menu message.
+        DisplayReturnToMenu();
     }
 
     /*          RemoveMember()
@@ -464,9 +455,8 @@ internal class Program
             }
         }
 
-        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
-        Console.ReadLine();
-        Console.Clear();
+        //Displays return to menu message.
+        DisplayReturnToMenu();
     }
 
     /*          MembershipSummary()
@@ -508,9 +498,8 @@ internal class Program
         Console.WriteLine($"Total Monthly Membership Income: £{monthlyMembershipIncome:F2}");
         Console.WriteLine($"Total Annual Membership Income: £{annualMembershipIncome:F2}");
 
-        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
-        Console.ReadLine();
-        Console.Clear();
+        //Displays return to menu message.
+        DisplayReturnToMenu();
     }
 
     /*      MembershipDetails()
@@ -523,9 +512,8 @@ internal class Program
 
         DisplayMemberships();
 
-        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
-        Console.ReadLine();
-        Console.Clear();
+        //Displays return to menu message.
+        DisplayReturnToMenu();
     }
 
     #endregion
@@ -672,6 +660,17 @@ internal class Program
         Console.WriteLine("==========================================");
         Console.WriteLine($"          {_heading.ToUpper()}");
         Console.WriteLine("==========================================");
+    }
+
+    /*          DisplayReturnToMenu()
+     *  Displays the return to menu message. This keeps code consistent and prevents rewriting the same code repeatedly.
+     *  Allows the user to see the UI before then requiring an 'input' to continue
+    */
+    static void DisplayReturnToMenu()
+    {
+        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
+        Console.ReadLine();
+        Console.Clear();
     }
 
     /*          DisplayMemberships()
