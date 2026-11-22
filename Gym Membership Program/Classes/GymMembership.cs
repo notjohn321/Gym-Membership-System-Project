@@ -48,7 +48,7 @@ namespace Gym_Membership_Program.Classes
                 default:
                     MembershipType = "ERROR";
                     MembershipCost = 0m;
-                    Console.WriteLine("MEMBERSHIP TYPE NOT RECOGNIZED IN GymMember setMembership FUNCTION.");
+                    Console.WriteLine("MEMBERSHIP TYPE NOT RECOGNIZED IN GymMembership setMembershipType FUNCTION.");
                     break;
             }
         }

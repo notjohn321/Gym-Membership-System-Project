@@ -17,6 +17,9 @@ internal class Program
         //Variables
         int userInput = -1;
 
+        //temp test variables.
+        JSONCommands command = new JSONCommands();
+
         do
         {
             //Display Menu
@@ -29,6 +32,7 @@ internal class Program
             Console.WriteLine("5. Remove Member");
             Console.WriteLine("6. Membership Summary");
             Console.WriteLine("7. Membership Details");
+            Console.WriteLine("8. Temp Test Menu Option");
             Console.WriteLine("0. Exit");
             Console.WriteLine("Please select an option:");
 
@@ -72,6 +76,11 @@ internal class Program
                     break;
                 case 7:
                     MembershipDetails();
+                    break;
+                case 8:
+                    command.SerializeGymMemberAccounts(new List<GymMember> {new GymMember("M0001", "Nat", "Lub", "lubis@email.com", 22, new GymMembership("STUDENT")),
+                                                       null,
+                                                       new GymMember("M0002", "Nat2", "Lub2", "lubis2@email.com", 23, new GymMembership("STANDARD")) });
                     break;
                 default:
                     //Remind user on what to do.
