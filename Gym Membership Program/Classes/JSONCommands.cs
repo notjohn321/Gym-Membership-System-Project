@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Gym_Membership_Program.Classes
 {
     //This class contains functions used to store/retrieve GymMember.cs objects within the GymMembersFile.json file.
-    internal class JSONCommands
+    public class JSONCommands
     {
         /*       SerializeGymMemberAccounts()
          *  Uses a foreach loop to serialize each of the provided GymMember objects
@@ -24,7 +24,7 @@ namespace Gym_Membership_Program.Classes
          *          |                                                                                                                |                                                                  | {"MemberID":"M0003","FirstName":"Nat3","Surname":"Lub3","EmailAddress":"lubis3@email.com","Age":24,"GymMembership":{"MembershipType":"PREMIUM","MembershipCost":45,"FreeFitnessClassAmountPerMonth":1}}           |                      
          *          |                                                                                                                |                                                                  | ]                                                                                                                                                                                                                 |
          *-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-         *Valid     | List<GymMember> { }                                                                                            |  GymMembersFile.json contains no accounts serialized and saved.  | [                                                                                                                                                                                                                 |           SUCCESS
+         *Boundary  | List<GymMember> { }                                                                                            |  GymMembersFile.json contains no accounts serialized and saved.  | [                                                                                                                                                                                                                 |           SUCCESS
          *          |                                                                                                                |                                                                  | ]                                                                                                                                                                                                                 |                               
          *-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
          *Boundary  | List<GymMember> { new GymMember("M0001", "Nat", "Lub", "lubis@email.com", 22, new GymMembership("STUDENT")) }  |  GymMembersFile.json should contain 1 account with no trailing   | [                                                                                                                                                                                                                 |           SUCCESS
@@ -113,6 +113,17 @@ namespace Gym_Membership_Program.Classes
         /*       DeSerializeGymMemberAccounts()
          * Uses premade JsonSerializer library functions to convert 
          * GymMembersFile.json into a list of GymMember class instances.
+        */
+        /*          TEST PLAN (Please See Unit Tests/JSONCommandsUnitTests.cs for additional evidence)
+         * Type Input Expected Output Result
+         *-------------------------------------------------------------------------
+         * Valid | GymMembersFile.json exists on the disk with three accounts serialized | A list with three GymMember objects which match | | 
+         * Boundary | GymMembersFile.json exists on the disk with one account serialized    | A list with one GymMember object which matches | |
+         * Boundary | GymMembersFile.json exists on the disk with no accounts serialized | An empty list | | 
+         * Invalid | GymMembersFile.json does not exist on the disk | An empty list | |
+         * Invalid | GymMembersFile.json exists on the disk with a 'null' object serialized | An empty list | |
+         * Invalid | GymMembersFile.json exists without proper JSON formatting | An empty list | |
+         * Invalid | GymMembersFile.json exists but the file is corrupted / malformed | An error message alongside an empty list | |
         */
         public List<GymMember>? DeSerializeGymMemberAccounts()
         {

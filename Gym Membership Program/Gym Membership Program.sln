@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.11.35327.3
+# Visual Studio Version 18
+VisualStudioVersion = 18.10.12217.157 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gym Membership Program", "Gym Membership Program.csproj", "{550F574D-B8D5-42FD-B714-2101267420D5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gym Membership Unit Tests", "..\Gym Membership Unit Tests\Gym Membership Unit Tests.csproj", "{104D8A7C-9CFD-46F7-977E-6946F0D38A6F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{550F574D-B8D5-42FD-B714-2101267420D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{550F574D-B8D5-42FD-B714-2101267420D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{550F574D-B8D5-42FD-B714-2101267420D5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{104D8A7C-9CFD-46F7-977E-6946F0D38A6F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{104D8A7C-9CFD-46F7-977E-6946F0D38A6F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{104D8A7C-9CFD-46F7-977E-6946F0D38A6F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{104D8A7C-9CFD-46F7-977E-6946F0D38A6F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

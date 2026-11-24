@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace Gym_Membership_Program.Classes
 {
     //This class stores all the information about a member of the gym.
-    internal class GymMember
+    public class GymMember
     {
         //Attributes
         [JsonInclude] private string MemberID { get; set; }

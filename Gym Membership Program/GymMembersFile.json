@@ -1,2 +1,5 @@
-[
+[ 
+{"MemberID":"M0001","FirstName":"Nat","Surname":"Lub","EmailAddress":"lubis@gmail.com","Age":22,"GymMembership":{"MembershipType":"STANDARD","MembershipCost":30,"FreeFitnessClassAmountPerMonth":0}}, 
+{"MemberID":"M0002","FirstName":"Nat2","Surname":"Lub2","EmailAddress":"lubis2@gmail.com","Age":23,"GymMembership":{"MembershipType":"PREMIUM","MembershipCost":45,"FreeFitnessClassAmountPerMonth":1}}, 
+{"MemberID":"M0003","FirstName":"Nat3","Surname":"Lub3","EmailAddress":"lubis3@gmail.com","Age":24,"GymMembership":{"MembershipType":"STUDENT","MembershipCost":18,"FreeFitnessClassAmountPerMonth":0}}
 ]
