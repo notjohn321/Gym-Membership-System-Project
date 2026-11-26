@@ -11,6 +11,7 @@ namespace Gym_Membership_Unit_Tests
             //Arrange
                 //Variables
             JSONCommands jsonCommands = new JSONCommands();
+
             string gymMembersFileContents = """
             [
               {
@@ -51,6 +52,7 @@ namespace Gym_Membership_Unit_Tests
               }
             ]
             """;
+
             List<GymMember> gymMemberOutput = new List<GymMember>();
 
                 //Preparation
@@ -72,20 +74,7 @@ namespace Gym_Membership_Unit_Tests
 
             for(int i = 0; i < 3; i++)
             {
-                //Main Member Details.
-                Assert.AreEqual(gymMemberExpectedOutput[i].getMemberID(), gymMemberOutput[i].getMemberID());
-                Assert.AreEqual(gymMemberExpectedOutput[i].getMemberFirstName(), gymMemberOutput[i].getMemberFirstName());
-                Assert.AreEqual(gymMemberExpectedOutput[i].getMemberSurname(), gymMemberOutput[i].getMemberSurname());
-                Assert.AreEqual(gymMemberExpectedOutput[i].getMemberEmail(), gymMemberOutput[i].getMemberEmail());
-                Assert.AreEqual(gymMemberExpectedOutput[i].getMemberAge(), gymMemberOutput[i].getMemberAge());
-
-                //Membership Details.
-                GymMembership gymMemberExpectedMembership = gymMemberExpectedOutput[i].getGymMembership();
-                GymMembership gymMemberOutputMembership = gymMemberOutput[i].getGymMembership();
-
-                Assert.AreEqual(gymMemberExpectedMembership.getMembershipType(), gymMemberOutputMembership.getMembershipType());
-                Assert.AreEqual(gymMemberExpectedMembership.getMembershipCost(), gymMemberOutputMembership.getMembershipCost());
-                Assert.AreEqual(gymMemberExpectedMembership.getFreeFitnessClassAmountPerMonth(), gymMemberOutputMembership.getFreeFitnessClassAmountPerMonth());
+                Assert.AreEqual(gymMemberExpectedOutput[i].Equals(gymMemberOutput[i]), true);
             }
         }
 

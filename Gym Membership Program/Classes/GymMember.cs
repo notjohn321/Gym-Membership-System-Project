@@ -31,7 +31,32 @@ namespace Gym_Membership_Program.Classes
             Age = _Age;
             GymMembership = _GymMembership;
         }
-     
+
+        //Methods
+        /*          Equals()
+         * Compares the attributes of a provided GymMember object to see if they are equal.
+        */
+        public bool Equals(GymMember? _GivenGymMember)
+        {
+            if(_GivenGymMember == null)
+            {
+                return false;
+            }
+
+            GymMembership _GivenGymMembership = _GivenGymMember.getGymMembership();
+
+            return (MemberID      == _GivenGymMember.getMemberID()        &&
+                    FirstName     == _GivenGymMember.getMemberFirstName() &&
+                    Surname       == _GivenGymMember.getMemberSurname()   &&
+                    EmailAddress  == _GivenGymMember.getMemberEmail()     &&
+                    Age           == _GivenGymMember.getMemberAge()       &&
+
+                    GymMembership.getMembershipType() == _GivenGymMembership.getMembershipType() &&
+                    GymMembership.getMembershipCost() == _GivenGymMembership.getMembershipCost() &&
+                    GymMembership.getFreeFitnessClassAmountPerMonth() == _GivenGymMembership.getFreeFitnessClassAmountPerMonth());
+            
+        }
+
         //Setters
         public void setGymMembership(GymMembership _GymMembership)
         {
