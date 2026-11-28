@@ -116,20 +116,44 @@ namespace Gym_Membership_Program.Classes
         */
         /*          TEST PLAN (Please See Unit Tests/JSONCommandsUnitTests.cs for additional evidence)
          * Type Input Expected Output Result
-         *-------------------------------------------------------------------------
-         * Valid | GymMembersFile.json exists on the disk with three accounts serialized | A list with three GymMember objects which match | | 
-         * Boundary | GymMembersFile.json exists on the disk with one account serialized    | A list with one GymMember object which matches | |
-         * Boundary | GymMembersFile.json exists on the disk with no accounts serialized | An empty list | | 
-         * Invalid | GymMembersFile.json does not exist on the disk | An empty list | |
-         * Invalid | GymMembersFile.json exists on the disk with a 'null' object serialized | An empty list | |
-         * Invalid | GymMembersFile.json exists without proper JSON formatting | An empty list | |
-         * Invalid | GymMembersFile.json exists but the file is corrupted / malformed | An error message alongside an empty list | |
+         *--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Valid    | GymMembersFile.json exists on the disk with three accounts serialized                                  | A list with three GymMember objects which match | A list with three correct GymMember objects                                                   |                SUCCESS 
+         *          |                                                                                                        |                                                 |                                                                                               |                        
+         *--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Boundary | GymMembersFile.json exists on the disk with one account serialized                                     | A list with one GymMember object which matches  | A list with one correct GymMember object                                                      |                SUCCESS
+         *          |                                                                                                        |                                                 |                                                                                               |
+         *--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Boundary | GymMembersFile.json exists on the disk with no accounts serialized                                     | An empty list                                   | An empty list                                                                                 |                SUCCESS 
+         *          |                                                                                                        |                                                 |                                                                                               |
+         *--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | GymMembersFile.json does not exist on the disk                                                         | An empty list                                   | An empty list                                                                                 |                SUCCESS
+         *          |                                                                                                        |                                                 |                                                                                               |                        
+         *--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | GymMembersFile.json exists on the disk with a 'null' object serialized between two serialized accounts | Only the two serialized accounts                | All three items deserialized including a 'null' value                                         |              UNSUCCESSFUL
+         *          |                                                                                                        |                                                 |                                                                                               |  I've added a RemoveAll() to the list
+         *          |                                                                                                        |                                                 |                                                                                               |       to catch any null entries
+         *          |                                                                                                        |                                                 |                                                                                               |
+         *--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | GymMembersFile.json exists on the disk with a 'null' object serialized between two serialized accounts | Only the two serialized accounts                | Only the two items deserialized                                                               |                SUCCESS
+         *          |                                                                                                        |                                                 |                                                                                               |                
+         *--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | GymMembersFile.json exists without proper JSON formatting: "["                                         | An empty list with an error message             | Crash due to an error deserializing, "expected a closing token ']' but did not encounter one" |              UNSUCCESSFUL
+         *          |                                                                                                        |                                                 |                                                                                               |       I've introduced a try-catch
+         *          |                                                                                                        |                                                 |                                                                                               |    to prevent crashes and to display
+         *          |                                                                                                        |                                                 |                                                                                               |              a message
+         *          |                                                                                                        |                                                 |                                                                                               |
+         *--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | GymMembersFile.json exists without proper JSON formatting                                              | An empty list with an error message             | An empty list with the above error message                                                    |                SUCCESS 
+         *          |                                                                                                        |                                                 |                                                                                               |
+         *--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         */
         public List<GymMember>? DeSerializeGymMemberAccounts()
         {
             //Variables
             string accountFile = "GymMembersFile.json";
             string JSONString = "";
+
+            List<GymMember>? List = new List<GymMember>();
 
             //If the file does not exist, return an empty list.
             if(!File.Exists(accountFile))
@@ -139,7 +163,18 @@ namespace Gym_Membership_Program.Classes
 
             JSONString = File.ReadAllText(accountFile);
 
-            var List = JsonSerializer.Deserialize<List<GymMember>>(JSONString);
+            try
+            {
+                List = JsonSerializer.Deserialize<List<GymMember>>(JSONString);
+            }
+            catch(Exception e)
+            {
+                Console.WriteLine("ERROR: " + e.Message);
+                return new List<GymMember>();
+            }
+
+            //Clear null values
+            List.RemoveAll(e => e == null);
 
             return List;
         }

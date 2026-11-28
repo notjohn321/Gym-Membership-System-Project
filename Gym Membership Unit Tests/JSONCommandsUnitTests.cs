@@ -2,14 +2,46 @@
 
 namespace Gym_Membership_Unit_Tests
 {
+    /*The Method Name formatting for this test class follows this convention:
+     * 'Name of method that is being tested'_'Test Type'_'Test Conditions'
+     *  e.g. DeserializeGymMemberAccounts_Valid_ThreeObjectsInFile()
+     *  - Tests the 'DeserializeGymMemberAccounts()' method in JSONCommands
+     *  - Is a 'Valid' test type
+     *  - Is being tested by having three objects in the file
+    */
+
     [TestClass]
+    [DoNotParallelize]
     public sealed class JSONCommandsUnitTests
     {
+
+        //The functions below are used to clear the tests before and after they run as to prevent any one test from interfering with another
+        private void ClearGymMembersFile()
+        {
+            File.WriteAllText("GymMembersFile.json", "[\n]");
+        }
+
+        [TestInitialize]
+        public void Setup()
+        {
+            ClearGymMembersFile();
+        }
+
+        [TestCleanup]
+        public void Cleanup()
+        {
+            ClearGymMembersFile();
+        }
+
+
+        /*          DeserializeGymMemberAccounts_Valid_ThreeObjectsInFile()
+         * Checks if deserializing a JSON File with 3 valid objects in it returns the expected GymMember objects
+        */
         [TestMethod]
         public void DeSerializeGymMemberAccounts_Valid_ThreeObjectsInFile()
         {
             //Arrange
-                //Variables
+            //Variables
             JSONCommands jsonCommands = new JSONCommands();
 
             string gymMembersFileContents = """
@@ -55,10 +87,10 @@ namespace Gym_Membership_Unit_Tests
 
             List<GymMember> gymMemberOutput = new List<GymMember>();
 
-                //Preparation
+            //Method Output
             File.WriteAllText("GymMembersFile.json", gymMembersFileContents);
 
-                //Expected Result
+            //Expected Result
             List<GymMember> gymMemberExpectedOutput = new List<GymMember>
             {
                 new GymMember("M0001", "Nat", "Lub", "lubis@gmail.com", 22, new GymMembership("STANDARD")),
@@ -74,44 +106,182 @@ namespace Gym_Membership_Unit_Tests
 
             for(int i = 0; i < 3; i++)
             {
-                Assert.AreEqual(gymMemberExpectedOutput[i].Equals(gymMemberOutput[i]), true);
+                Assert.AreEqual(true, gymMemberExpectedOutput[i].Equals(gymMemberOutput[i]));
             }
+
         }
 
         [TestMethod]
         public void DeSerializeGymMemberAccounts_Boundary_OneObjectInFile()
         {
+            //Arrange
+            //Variables
+            JSONCommands jsonCommands = new JSONCommands();
+
+            string gymMembersFileContents = """
+            [
+              {
+                "MemberID": "M0001",
+                "FirstName": "Nat",
+                "Surname": "Lub",
+                "EmailAddress": "lubis@gmail.com",
+                "Age": 22,
+                "GymMembership": {
+                  "MembershipType": "STANDARD",
+                  "MembershipCost": 30,
+                  "FreeFitnessClassAmountPerMonth": 0
+                }
+              }
+            ]
+            """;
+
+            List<GymMember> gymMemberOutput = new List<GymMember>();
+
+            File.WriteAllText("GymMembersFile.json", gymMembersFileContents);
+
+            //Expected Result
+            List<GymMember> gymMemberExpectedOutput = new List<GymMember>
+            {
+                new GymMember("M0001", "Nat", "Lub", "lubis@gmail.com", 22, new GymMembership("STANDARD"))
+            };
+
+            //Act
+            gymMemberOutput = jsonCommands.DeSerializeGymMemberAccounts();
+
+            //Assert
+            Assert.AreEqual(gymMemberExpectedOutput.Count, gymMemberOutput.Count);
+
+            Assert.AreEqual(true, gymMemberExpectedOutput[0].Equals(gymMemberOutput[0]));
 
         }
 
         [TestMethod]
         public void DeSerializeGymMemberAccounts_Boundary_NoObjectsInFile()
         {
+            //Arrange
+            //Variables
+            JSONCommands jsonCommands = new JSONCommands();
+
+            string gymMembersFileContents = """
+            [
+            ]
+            """;
+
+            List<GymMember> gymMemberOutput = new List<GymMember>();
+
+            File.WriteAllText("GymMembersFile.json", gymMembersFileContents);
+
+            //Act
+            gymMemberOutput = jsonCommands.DeSerializeGymMemberAccounts();
+
+            //Assert
+            Assert.AreEqual(0, gymMemberOutput.Count);
 
         }
 
         [TestMethod]
         public void DeSerializeGymMemberAccounts_Invalid_NoFileOnDisk()
         {
+            //Arrange
+            JSONCommands jsonCommands = new JSONCommands();
+
+            List<GymMember> gymMemberOutput = new List<GymMember>();
+
+            //Ensure there is no file called 'GymMembersFile.json'
+            if (File.Exists("GymMembersFile.json"))
+            {
+                File.Delete("GymMembersFile.json");
+            }
+
+            //Act
+            gymMemberOutput = jsonCommands.DeSerializeGymMemberAccounts();
+
+            //Assert
+            Assert.AreEqual(0, gymMemberOutput.Count);
 
         }
 
         [TestMethod]
         public void DeSerializeGymMemberAccounts_Invalid_NullValueInList()
         {
+            //Arrange
+            JSONCommands jsonCommands = new JSONCommands();
+
+            string gymMembersFileContents = """
+            [
+              {
+                "MemberID": "M0001",
+                "FirstName": "Nat",
+                "Surname": "Lub",
+                "EmailAddress": "lubis@gmail.com",
+                "Age": 22,
+                "GymMembership": {
+                  "MembershipType": "STANDARD",
+                  "MembershipCost": 30,
+                  "FreeFitnessClassAmountPerMonth": 0
+                }
+              },
+              null,
+              {
+                "MemberID": "M0002",
+                "FirstName": "Nat2",
+                "Surname": "Lub2",
+                "EmailAddress": "lubis2@gmail.com",
+                "Age": 23,
+                "GymMembership": {
+                    "MembershipType": "STUDENT",
+                    "MembershipCost": 18,
+                    "FreeFitnessClassAmountPerMonth": 0
+                }
+              }
+            ]
+            """;
+
+            List<GymMember> gymMemberOutput = new List<GymMember>();
+
+            File.WriteAllText("GymMembersFile.json", gymMembersFileContents);
+
+            //Expected Result
+            List<GymMember> gymMemberExpectedOutput = new List<GymMember>
+            {
+                new GymMember("M0001", "Nat", "Lub", "lubis@gmail.com", 22, new GymMembership("STANDARD")),
+                new GymMember("M0002", "Nat2", "Lub2", "lubis2@gmail.com", 23, new GymMembership("STUDENT"))
+            };
+
+            //Act
+            gymMemberOutput = jsonCommands.DeSerializeGymMemberAccounts();
+
+            //Assert
+
+            Assert.AreEqual(gymMemberExpectedOutput.Count, gymMemberOutput.Count);
+
+            for(int i = 0; i < 2; i++)
+            {
+                Assert.AreEqual(true, gymMemberExpectedOutput[i].Equals(gymMemberOutput[i]));
+            }
 
         }
 
         [TestMethod]
         public void DeSerializeGymMemberAccounts_Invalid_NonFormattedFileOnDisk()
         {
+            //Arrange
+            JSONCommands jsonCommands = new JSONCommands();
+            string gymMembersFileContents = """
+            [
+              
+            """;
 
-        }
+            List<GymMember> gymMemberOutput = new List<GymMember>();
 
-        [TestMethod]
-        public void DeSerializeGymMemberAccounts_Invalid_CorruptedFileOnDisk()
-        {
+            File.WriteAllText("GymMembersFile.json", gymMembersFileContents);
 
-        }
+            //Act
+            gymMemberOutput = jsonCommands.DeSerializeGymMemberAccounts();
+
+            //Assert
+            Assert.AreEqual(0, gymMemberOutput.Count);
+
+        } 
     }
 }
