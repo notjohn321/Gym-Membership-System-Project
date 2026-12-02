@@ -78,9 +78,6 @@ internal class Program
                     MembershipDetails();
                     break;
                 case 8:
-                    command.SerializeGymMemberAccounts(new List<GymMember> {new GymMember("M0001", "Nat", "Lub", "lubis@email.com", 22, new GymMembership("STUDENT")),
-                                                       null,
-                                                       new GymMember("M0002", "Nat2", "Lub2", "lubis2@email.com", 23, new GymMembership("STANDARD")) });
                     break;
                 default:
                     //Remind user on what to do.
@@ -112,21 +109,22 @@ internal class Program
         int ageInput = -1;
 
         JSONCommands jsonCommands = new JSONCommands();
+        InputSanitizer inputSanitizer = new InputSanitizer();
 
         //UI Setup
         DisplayHeading("Create Member");
 
         Console.WriteLine("Please enter the following details. \n");
 
-        memberIDInput = SanitizeMemberIDInput(memberIDInput.ToUpper(), "Member ID : ");
+        memberIDInput = inputSanitizer.SanitizeMemberIDInput(memberIDInput.ToUpper(), "Member ID : ");
 
-        firstNameInput = SanitizeInput(firstNameInput, "First Name : ");
+        firstNameInput = inputSanitizer.SanitizeInputString("First Name : ");
 
-        surnameInput = SanitizeInput(surnameInput, "Surname : ");
+        surnameInput = inputSanitizer.SanitizeInputString("Surname : ");
 
-        emailInput = SanitizeInput(emailInput, "Email Address : ");
+        emailInput = inputSanitizer.SanitizeInputString("Email Address : ");
 
-        ageInput = SanitizeInput(ageInput, "Age : ");
+        ageInput = inputSanitizer.SanitizeInputInt("Age : ");
         
         //Checks if the user is over 18 and allowed to make an account.
         if(ageInput < 18)
@@ -262,6 +260,7 @@ internal class Program
         decimal membershipCost;
 
         JSONCommands jsonCommands = new JSONCommands();
+        InputSanitizer inputSanitizer = new InputSanitizer();
 
         List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
@@ -274,7 +273,7 @@ internal class Program
         //UI Setup.
         DisplayHeading("Member Details");
 
-        userInput = SanitizeInput(userInput, "Please enter a Member's ID: ").ToUpper();
+        userInput = inputSanitizer.SanitizeInputString("Please enter a Member's ID: ").ToUpper();
 
         //Find member.
         selectedGymMemberAndIndex = FindMember(userInput);
@@ -356,6 +355,7 @@ internal class Program
         GymMembership selectedMembersMembership;
 
         JSONCommands jsonCommands = new JSONCommands();
+        InputSanitizer inputSanitizer = new InputSanitizer();
 
         List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
@@ -364,7 +364,7 @@ internal class Program
         //UI Setup.
         DisplayHeading("Update Member");
 
-        userInput = SanitizeInput(userInput, "Enter Member ID: ").ToUpper();
+        userInput = inputSanitizer.SanitizeInputString("Enter Member ID: ").ToUpper();
 
         //Find member.
         selectedGymMemberAndIndex = FindMember(userInput);
@@ -431,6 +431,7 @@ internal class Program
         GymMember? selectedMember = null;
 
         JSONCommands jsonCommands = new JSONCommands();
+        InputSanitizer inputSanitizer = new InputSanitizer();
 
         List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
@@ -445,7 +446,7 @@ internal class Program
         }
         else
         {
-            userInput = SanitizeInput(userInput, "Please enter a Member's ID: ").ToUpper();
+            userInput = inputSanitizer.SanitizeInputString("Please enter a Member's ID: ").ToUpper();
 
             //Find member.
             selectedGymMemberAndIndex = FindMember(userInput);
@@ -531,142 +532,6 @@ internal class Program
 
     #endregion
 
-    #region SANITIZATION
-
-    /*     SanitizeInput() [STRING]
-     * Takes an input, makes sure its the correct type (string) 
-     * Makes sure it's not null or white space, then returns that input.
-     * 
-     * _consoleMessage is to remind the user what the prompt is. e.g. "First Name : "
-     * could be an example of a _consoleMessage.
-    */
-    static string SanitizeInput(string? _inputString, string _consoleMessage)
-    {
-        Console.Write(_consoleMessage);
-        _inputString = Console.ReadLine();
-
-        //Using string method to prevent WhiteSpace or null values from being accepted.
-        while (string.IsNullOrWhiteSpace(_inputString))
-        {
-            Console.WriteLine("Please make sure you've given an input. \n");
-
-            Console.Write(_consoleMessage);
-            _inputString = Console.ReadLine();
-        }
-
-        return _inputString;
-    }
-
-    /*     SanitizeInput() [INTEGER]
-     * Takes an input, makes sure its the correct type (integer) 
-     * Makes sure it's not below or equal to 0 and makes sure the program wont crash via int.TryParse.
-     * 
-     * _consoleMessage is to remind the user what the prompt is. e.g. "Age : "
-     * could be an example of a _consoleMessage.
-    */
-    static int SanitizeInput(int _inputInt, string _consoleMessage)
-    {
-        do
-        {
-            Console.Write(_consoleMessage);
-
-            //If the parse fails, it will prompt the user again and inform them of the issue.
-            if(!int.TryParse(Console.ReadLine(), out _inputInt))
-            {
-                Console.WriteLine("Please make sure your input is a number. \n");
-                continue;
-            }
-
-            if(_inputInt <= 0)
-            {
-                Console.WriteLine("Please make sure your input is greater than 0. \n");
-            }
-            
-        } while (_inputInt <= 0);
-
-        return _inputInt;
-    }
-
-    /*          SanitizeMemberIDInput()
-     * This specifically needs different rules to the previous SanitizeInput() methods
-     * Will make sure that the ID is at least 5 characters long and that it has a char at the start.
-     * Makes sure that the ID is always unique
-     * Will also prevent null or whitespace inputs including ones in the middle of the ID.
-    */
-    static string SanitizeMemberIDInput(string? _inputString, string _consoleMessage)
-    {
-        bool isValid = false;
-
-        //These will be required to ensure IDs are always unique
-        JSONCommands jsonCommands = new JSONCommands();
-        List<GymMember>? gymMemberList = jsonCommands.DeSerializeGymMemberAccounts();
-        List<string>? gymMemberIDList = new List<string>();
-
-        //Populate gymMemberIDList with all the members' IDs.
-        foreach(GymMember gymMember in gymMemberList!)
-        {
-            gymMemberIDList.Add(gymMember.getMemberID());
-        }
-
-        //Prevents index out of bounds exception.
-        if(gymMemberIDList.Count == 0)
-        {
-            Console.WriteLine("(Member ID in format : M0001, M0002... Latest ID: 'none')");
-        }
-        else
-        {
-            Console.WriteLine("(Member ID in format : M0001, M0002... Latest ID: {0})", gymMemberIDList[gymMemberIDList.Count - 1]);
-        }
-
-        Console.Write(_consoleMessage);
-        _inputString = Console.ReadLine()!.ToUpper();
-
-        while (!isValid)
-        {
-            //All conditions are checked in a big if else statement to prevent any issues with validation.
-            if (string.IsNullOrWhiteSpace(_inputString))
-            {
-                Console.WriteLine("Please make sure you've given an input. \n");
-            }
-            else if (_inputString.Length < 5)
-            {
-                Console.WriteLine("Please make sure your input is at least 5 characters long. \n");
-            }
-            else if (_inputString.Length > 9)
-            {
-                Console.WriteLine("Please make sure your input is below 10 characters long. \n");
-            }
-            else if (!char.IsLetter(_inputString[0]))
-            {
-                Console.WriteLine("Please make sure the first character of your input is a letter. \n");
-            }
-            else if (_inputString.Contains(" "))
-            {
-                Console.WriteLine("Please make sure your input does not contain any spaces. \n");
-            }
-            else if (gymMemberIDList.Contains(_inputString))
-            {
-                Console.WriteLine("Please make sure your ID is unique. \n");
-            }
-            else
-            {
-                isValid = true;
-            }
-
-            //This block gets repeated in every branch of the if else statement so it's been moved outside.
-            if (!isValid)
-            {
-                Console.Write(_consoleMessage);
-                _inputString = Console.ReadLine()!.ToUpper();
-            }
-
-        }
-
-        return _inputString;
-    }
-
-    #endregion
-
     #region UI
 
     /*          DisplayHeading()
@@ -737,6 +602,7 @@ internal class Program
     static string SelectMembership()
     {
         string userInput = "";
+        InputSanitizer inputSanitizer = new InputSanitizer();
 
         Console.Clear();
 
@@ -749,7 +615,7 @@ internal class Program
         //Do loop makes sure that a real option is selected.
         do
         {
-            userInput = SanitizeInput(userInput, "PLease select an option: ");
+            userInput = inputSanitizer.SanitizeInputString("Please select an option: ");
             userInput = userInput.ToUpper();    //ToUpper() is used to prevent case sensitivity.
 
         } while (userInput != "STANDARD" && userInput != "PREMIUM" && userInput != "STUDENT");
