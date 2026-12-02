@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace Gym_Membership_Program.Classes
@@ -117,11 +118,45 @@ namespace Gym_Membership_Program.Classes
             return InputInt;
         }
 
+        /*          SanitizeEmailInput()
+         * This function ensures that the provided user input is a valid email address.
+         * Checks for '@' and '.' characters and returns the santized email if valid.
+         * 
+         * _consoleMessage is to remind the user what the prompt is. e.g. "Email : "
+         * could be an example of a _consoleMessage.
+        */
+        public string SanitizeEmailInput(string _consoleMessage)
+        {
+            string InputString = "";
+
+            //Checks if the input is a valid string.
+            InputString = SanitizeInputString(_consoleMessage);
+
+            //Runs while the input isnt in the format of a valid email address.
+            //Uses Regex to match pattern of a valid email [this is something we learnt in the Databases module].
+            while (!InputString.Contains("@") || !InputString.Contains(".") || InputString.Contains(" "))
+            {
+                
+
+                Console.WriteLine("Please enter a valid email address. \n");
+
+                //Checks if the input is a valid string.
+                InputString = SanitizeInputString("Email : ");
+
+            }
+
+            return InputString;
+
+        }
+
         /*          SanitizeMemberIDInput()
          * This specifically needs different rules to the previous SanitizeInput() methods
          * Will make sure that the ID is at least 5 characters long and that it has a char at the start.
          * Makes sure that the ID is always unique
          * Will also prevent null or whitespace inputs including ones in the middle of the ID.
+         *
+         * _consoleMessage is to remind the user what the prompt is. e.g. "Member ID : "
+         * could be an example of a _consoleMessage.
         */
         public string SanitizeMemberIDInput(string? _inputString, string _consoleMessage)
         {

@@ -122,7 +122,7 @@ internal class Program
 
         surnameInput = inputSanitizer.SanitizeInputString("Surname : ");
 
-        emailInput = inputSanitizer.SanitizeInputString("Email Address : ");
+        emailInput = inputSanitizer.SanitizeEmailInput("Email Address : ");
 
         ageInput = inputSanitizer.SanitizeInputInt("Age : ");
         
