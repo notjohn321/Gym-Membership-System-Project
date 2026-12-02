@@ -495,7 +495,7 @@ internal class Program
         //Membership Counting
         totalMembers = gymMemberList.Count();
         standardMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "STANDARD");
-        premiumMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "PREMIUM");
+        premiumMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "PREMIUM");   //REPLACE TO FIT SOLID PRINCIPLES
         studentMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "STUDENT");
 
         //Membership Price Counting
@@ -618,7 +618,7 @@ internal class Program
             userInput = inputSanitizer.SanitizeInputString("Please select an option: ");
             userInput = userInput.ToUpper();    //ToUpper() is used to prevent case sensitivity.
 
-        } while (userInput != "STANDARD" && userInput != "PREMIUM" && userInput != "STUDENT");
+        } while (userInput != "STANDARD" && userInput != "PREMIUM" && userInput != "STUDENT");      //REPLACE TO FIT SOLID PRINCIPLES
 
         //Returns the membership which the user selected.
         return userInput;
