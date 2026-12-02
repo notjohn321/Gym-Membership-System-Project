@@ -10,6 +10,7 @@ namespace Gym_Membership_Unit_Tests
      *  - Is being tested by having three objects in the file
     */
 
+    //Contains the unit tests for the JSONCommands.cs class
     [TestClass]
     [DoNotParallelize]
     public sealed class JSONCommandsUnitTests
