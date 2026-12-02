@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Mail;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -17,6 +18,7 @@ namespace Gym_Membership_Program.Classes
          * could be an example of a _consoleMessage.
         */
         /*      TEST PLAN
+         *      (For the below plan, all invalid inputs then iterated until a valid input was given, as expected.)
          *
          *  Type   |     Input     |                         Expected                         |                  Output                   | Result  |
          *-------------------------------------------------------------------------------------------------------------------------------------------
@@ -125,28 +127,66 @@ namespace Gym_Membership_Program.Classes
          * _consoleMessage is to remind the user what the prompt is. e.g. "Email : "
          * could be an example of a _consoleMessage.
         */
+        /*          TEST PLAN
+         *          (For the below plan, all invalid inputs then iterated until a valid input was given, as expected.)
+         * 
+         *  Type   |         Input         |                         Expected                         |                  Output                   | Result  |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * Valid   | "test@email.com"      | "test@email.com"                                         | "test@email.com"                          | SUCCESS |
+         *         |                       |                                                          |                                           |         |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * Valid   | "test@email"          | "test@email"                                             | "test@email"                              | SUCCESS |
+         *         |                       |                                                          |                                           |         |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * Valid   | "te.st@email.co.uk"   | "te.st@email.co.uk"                                      | "te.st@email.co.uk"                       | SUCCESS |
+         *         |                       |                                                          |                                           |         |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * Valid   | "te-st05@email.com"   | "te-st05@email.com"                                      | "te-st05@email.com"                       | SUCCESS |
+         *         |                       |                                                          |                                           |         |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid | ""                    | Console Output "Please make sure you've given an input." | "Please make sure you've given an input." | SUCCESS |
+         *         |                       |                                                          |                                           |         |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid | null                  | Console Output "Please make sure you've given an input." | "Please make sure you've given an input." | SUCCESS |
+         *         |                       |                                                          |                                           |         |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid | "test test@email.com" | Console Output "Please enter a valid email."             | "Please enter a valid email."             | SUCCESS |
+         *         |                       |                                                          |                                           |         |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid | "te st@email.com"     | Console Output "Please enter a valid email."             | "Please enter a valid email."             | SUCCESS |
+         *         |                       |                                                          |                                           |         |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid | "test@email.com "     | Console Output "Please enter a valid email."             | "Please enter a valid email."             | SUCCESS |
+         *         |                       |                                                          |                                           |         |
+         *---------------------------------------------------------------------------------------------------------------------------------------------------
+         * 
+        */
         public string SanitizeEmailInput(string _consoleMessage)
         {
             string InputString = "";
 
-            //Checks if the input is a valid string.
-            InputString = SanitizeInputString(_consoleMessage);
+            bool isValid = false;
 
-            //Runs while the input isnt in the format of a valid email address.
-            //Uses Regex to match pattern of a valid email [this is something we learnt in the Databases module].
-            while (!InputString.Contains("@") || !InputString.Contains(".") || InputString.Contains(" "))
+            //[I learnt of this class via this stackoverflow link, it seems like a simpler approach rather than using a Regex pattern.]
+            //https://stackoverflow.com/questions/201323/how-can-i-validate-an-email-address-using-a-regular-expression
+            MailAddress emailValidityComparer;
+
+            while (true)
             {
-                
-
-                Console.WriteLine("Please enter a valid email address. \n");
-
                 //Checks if the input is a valid string.
-                InputString = SanitizeInputString("Email : ");
+                InputString = SanitizeInputString(_consoleMessage);
 
+                //An email is considered valid if:
+                //MailAddress.TryCreate() doesnt fail [i.e. parses correctly via the provided class constructor]
+                //AND if the input matches the email output [to prevent whitespace from causing issues].
+                if(MailAddress.TryCreate(InputString, out emailValidityComparer) && 
+                   emailValidityComparer.Address == InputString)
+                {
+                    return InputString;
+                }
+
+                Console.WriteLine("Please enter a valid email. \n");
             }
-
-            return InputString;
-
         }
 
         /*          SanitizeMemberIDInput()
@@ -157,6 +197,51 @@ namespace Gym_Membership_Program.Classes
          *
          * _consoleMessage is to remind the user what the prompt is. e.g. "Member ID : "
          * could be an example of a _consoleMessage.
+        */
+        /*      TEST PLAN
+         *      (For the below plan, all invalid inputs then iterated until a valid input was given, as expected.)
+         *      
+         *   Type   |            Input            |                                     Expected                                     |                              Output                               | Result  |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Valid    | "M00001"                    | "M00001"                                                                         | "M00001"                                                          | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Valid    | "M0-0-01"                   | "M0-0-01"                                                                        | "M0-0-01"                                                         | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Valid    | "a12345"                    | "A12345"                                                                         | "A12345"                                                          | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Boundary | "M0001"                     | "M0001"                                                                          | "M0001"                                                           | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Boundary | "M00000001"                 | "M00000001"                                                                      | "M00000001"                                                       | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Boundary | "M0001" followed by "M0002" | "M0001" and "M0002" after                                                        | "M0001" and "M0002" in order.                                     | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | ""                          | Console Output "Please make sure you've given an input."                         | "Please make sure you've given an input."                         | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | null                        | Console Output "Please make sure you've given an input."                         | "Please make sure you've given an input."                         | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | "M01"                       | Console Output "Please make sure your input is at least 5 characters long."      | "Please make sure your input is at least 5 characters long."      | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | "M0000000001"               | Console Output "Please make sure your input is below 10 characters long."        | "Please make sure your input is below 10 characters long."        | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | "00001"                     | Console Output "Please make sure the first character of your input is a letter." | "Please make sure the first character of your input is a letter." | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | "M0 001"                    | Console Output "Please make sure your input does not contain any spaces."        | "Please make sure your input does not contain any spaces."        | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         * Invalid  | "M0001" followed by "M0001" | Console Output "Please make sure your ID is unique."                             | "Please make sure your ID is unique."                             | SUCCESS |
+         *          |                             |                                                                                  |                                                                   |         |
+         *      
         */
         public string SanitizeMemberIDInput(string? _inputString, string _consoleMessage)
         {

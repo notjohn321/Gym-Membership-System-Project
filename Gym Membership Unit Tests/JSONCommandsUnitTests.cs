@@ -42,7 +42,6 @@ namespace Gym_Membership_Unit_Tests
         public void DeSerializeGymMemberAccounts_Valid_ThreeObjectsInFile()
         {
             //Arrange
-            //Variables
             JSONCommands jsonCommands = new JSONCommands();
 
             string gymMembersFileContents = """
