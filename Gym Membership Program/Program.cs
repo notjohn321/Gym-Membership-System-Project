@@ -34,7 +34,6 @@ internal class Program
             Console.WriteLine("5. Remove Member");
             Console.WriteLine("6. Membership Summary");
             Console.WriteLine("7. Membership Details");
-            Console.WriteLine("8. Temp Test Menu Option");
             Console.WriteLine("0. Exit");
             Console.WriteLine("Please select an option:");
 
@@ -78,8 +77,6 @@ internal class Program
                     break;
                 case 7:
                     displayUI.MembershipDetails();
-                    break;
-                case 8:
                     break;
                 default:
                     //Remind user on what to do.
@@ -544,9 +541,9 @@ internal class Program
     {
         //Variables.
         int totalMembers;
-        int standardMembers;
-        int premiumMembers;
-        int studentMembers;
+        int givenMembershipCount;
+
+        string givenMembershipName;
 
         decimal monthlyMembershipIncome = 0m;
         decimal annualMembershipIncome = 0m;
@@ -555,24 +552,37 @@ internal class Program
         DisplayUI displayUI = new DisplayUI();
 
         List<GymMember>? gymMemberList = jsonCommands.DeSerializeGymMemberAccounts();
+        
+        Dictionary<string, MembershipPlan> listOfMemberships = MembershipPlan.getMembershipPlans();
+
 
         //Membership Counting
         totalMembers = gymMemberList.Count();
-        standardMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "STANDARD");
-        premiumMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "PREMIUM");   //REPLACE TO FIT SOLID PRINCIPLES
-        studentMembers = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == "STUDENT");
-
-        //Membership Price Counting
-        monthlyMembershipIncome = (standardMembers*30m) + (premiumMembers * 45m) + (studentMembers * 18m);
-        annualMembershipIncome = monthlyMembershipIncome * 12m;
 
         //UI Setup.
         displayUI.DisplayHeading("Membership Summary");
 
         Console.WriteLine($"Total Members: {totalMembers}");
-        Console.WriteLine($"Standard Members: {standardMembers}");
-        Console.WriteLine($"Premium Members: {premiumMembers}");
-        Console.WriteLine($"Student Members: {studentMembers}");
+
+        //Go through each membership
+        foreach (KeyValuePair<string, MembershipPlan> Membership in listOfMemberships)
+        {
+            //UI Name Setup
+            givenMembershipName = displayUI.FirstCharToUpper(Membership.Key);
+
+            //Membership Count
+            givenMembershipCount = gymMemberList.Count(m => m.getGymMembership().getMembershipType() == Membership.Key);
+
+            //Membership Income
+            monthlyMembershipIncome += Membership.Value.Cost * givenMembershipCount;
+
+            Console.WriteLine($"{givenMembershipName} Members: {givenMembershipCount}");
+        
+        }
+
+        //Membership Price Counting
+        annualMembershipIncome = monthlyMembershipIncome * 12m;
+
         Console.WriteLine($"Total Monthly Membership Income: £{monthlyMembershipIncome:F2}");
         Console.WriteLine($"Total Annual Membership Income: £{annualMembershipIncome:F2}");
 
