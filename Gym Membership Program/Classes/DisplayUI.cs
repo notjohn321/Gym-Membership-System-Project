@@ -163,6 +163,7 @@ namespace Gym_Membership_Program.Classes
         {
             string userInput = "";
             InputSanitizer inputSanitizer = new InputSanitizer();
+            Dictionary<string, MembershipPlan> membershipPlans = MembershipPlan.getMembershipPlans();
 
             Console.Clear();
 
@@ -178,7 +179,7 @@ namespace Gym_Membership_Program.Classes
                 userInput = inputSanitizer.SanitizeInputString("Please select an option: ");
                 userInput = userInput.ToUpper();    //ToUpper() is used to prevent case sensitivity.
 
-            } while (userInput != "STANDARD" && userInput != "PREMIUM" && userInput != "STUDENT");      //REPLACE TO FIT SOLID PRINCIPLES
+            } while (!membershipPlans.ContainsKey(userInput));
 
             //Returns the membership which the user selected.
             return userInput;

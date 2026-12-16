@@ -555,7 +555,6 @@ internal class Program
         
         Dictionary<string, MembershipPlan> listOfMemberships = MembershipPlan.getMembershipPlans();
 
-
         //Membership Counting
         totalMembers = gymMemberList.Count();
 
