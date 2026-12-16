@@ -17,13 +17,15 @@ internal class Program
         //Variables
         int userInput = -1;
 
+        DisplayUI displayUI = new DisplayUI();
+
         //temp test variables.
         JSONCommands command = new JSONCommands();
 
         do
         {
             //Display Menu
-            DisplayHeading("Gym Membership System");
+            displayUI.DisplayHeading("Gym Membership System");
 
             Console.WriteLine("1. Create Member");
             Console.WriteLine("2. List Members");
@@ -110,13 +112,14 @@ internal class Program
 
         JSONCommands jsonCommands = new JSONCommands();
         InputSanitizer inputSanitizer = new InputSanitizer();
+        DisplayUI displayUI = new DisplayUI();
 
         //UI Setup
-        DisplayHeading("Create Member");
+        displayUI.DisplayHeading("Create Member");
 
         Console.WriteLine("Please enter the following details. \n");
 
-        memberIDInput = inputSanitizer.SanitizeMemberIDInput(memberIDInput.ToUpper(), "Member ID : ");
+        memberIDInput = inputSanitizer.SanitizeMemberIDInput("Member ID : ");
 
         firstNameInput = inputSanitizer.SanitizeInputString("First Name : ");
 
@@ -173,7 +176,7 @@ internal class Program
         }
 
         //Displays return to menu message.
-        DisplayReturnToMenu();
+        displayUI.DisplayReturnToMenu();
 
     }
 
@@ -186,6 +189,7 @@ internal class Program
         //Variables
         List<GymMember>? gymMemberList = new List<GymMember>();
         JSONCommands jsonCommands = new JSONCommands();
+        DisplayUI displayUI = new DisplayUI();
 
         string memberFirstName;
         string memberSurname;
@@ -196,7 +200,7 @@ internal class Program
         decimal memberFee;
 
         //UI Setup
-        DisplayHeading("List Members");
+        displayUI.DisplayHeading("List Members");
         Console.WriteLine("   ID        Name               Membership     Fee \n");
         Console.WriteLine("--------------------------------------------------- \n");
 
@@ -234,7 +238,7 @@ internal class Program
         }
 
         //Displays return to menu message.
-        DisplayReturnToMenu();
+        displayUI.DisplayReturnToMenu();
     }
 
     /*      SearchForMember()
@@ -261,6 +265,7 @@ internal class Program
 
         JSONCommands jsonCommands = new JSONCommands();
         InputSanitizer inputSanitizer = new InputSanitizer();
+        DisplayUI displayUI = new DisplayUI();
 
         List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
@@ -271,7 +276,7 @@ internal class Program
         Tuple<GymMember, int> selectedGymMemberAndIndex;
 
         //UI Setup.
-        DisplayHeading("Member Details");
+        displayUI.DisplayHeading("Member Details");
 
         userInput = inputSanitizer.SanitizeInputString("Please enter a Member's ID: ").ToUpper();
 
@@ -297,7 +302,7 @@ internal class Program
             //Makes way for the new UI
             Console.Clear();
 
-            DisplayHeading("Member Details");
+            displayUI.DisplayHeading("Member Details");
 
             //Find all the relevant member attributes.
             memberID = selectedMember.getMemberID();
@@ -331,7 +336,7 @@ internal class Program
         }
 
         //Displays return to menu message.
-        DisplayReturnToMenu();
+        displayUI.DisplayReturnToMenu();
 
     }
 
@@ -356,13 +361,14 @@ internal class Program
 
         JSONCommands jsonCommands = new JSONCommands();
         InputSanitizer inputSanitizer = new InputSanitizer();
+        DisplayUI displayUI = new DisplayUI();
 
         List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
         Tuple<GymMember, int> selectedGymMemberAndIndex;
 
         //UI Setup.
-        DisplayHeading("Update Member");
+        displayUI.DisplayHeading("Update Member");
 
         userInput = inputSanitizer.SanitizeInputString("Enter Member ID: ").ToUpper();
 
@@ -415,7 +421,7 @@ internal class Program
         }
 
         //Displays return to menu message.
-        DisplayReturnToMenu();
+        displayUI.DisplayReturnToMenu();
     }
 
     /*          RemoveMember()
@@ -432,13 +438,14 @@ internal class Program
 
         JSONCommands jsonCommands = new JSONCommands();
         InputSanitizer inputSanitizer = new InputSanitizer();
+        DisplayUI displayUI = new DisplayUI();
 
         List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
 
         Tuple<GymMember, int> selectedGymMemberAndIndex;
 
         //UI Setup.
-        DisplayHeading("Remove Member");
+        displayUI.DisplayHeading("Remove Member");
 
         if (gymMembers!.Count == 0)
         {
@@ -470,7 +477,7 @@ internal class Program
         }
 
         //Displays return to menu message.
-        DisplayReturnToMenu();
+        displayUI.DisplayReturnToMenu();
     }
 
     /*          MembershipSummary()
@@ -489,6 +496,7 @@ internal class Program
         decimal annualMembershipIncome = 0m;
 
         JSONCommands jsonCommands = new JSONCommands();
+        DisplayUI displayUI = new DisplayUI();
 
         List<GymMember>? gymMemberList = jsonCommands.DeSerializeGymMemberAccounts();
 
@@ -503,7 +511,7 @@ internal class Program
         annualMembershipIncome = monthlyMembershipIncome * 12m;
 
         //UI Setup.
-        DisplayHeading("Membership Summary");
+        displayUI.DisplayHeading("Membership Summary");
 
         Console.WriteLine($"Total Members: {totalMembers}");
         Console.WriteLine($"Standard Members: {standardMembers}");
@@ -513,7 +521,7 @@ internal class Program
         Console.WriteLine($"Total Annual Membership Income: £{annualMembershipIncome:F2}");
 
         //Displays return to menu message.
-        DisplayReturnToMenu();
+        displayUI.DisplayReturnToMenu();
     }
 
     /*      MembershipDetails()
@@ -521,79 +529,21 @@ internal class Program
     */
     static void MembershipDetails()
     {
-        //UI Setup.
-        DisplayHeading("Membership Details");
+        //Variables
+        DisplayUI displayUI = new DisplayUI();
 
-        DisplayMemberships();
+        //UI Setup.
+        displayUI.DisplayHeading("Membership Details");
+
+        displayUI.DisplayMemberships();
 
         //Displays return to menu message.
-        DisplayReturnToMenu();
-    }
-
-    #endregion
-
-    #region UI
-
-    /*          DisplayHeading()
-     *  Takes a heading as a parameter and displays it.
-     *  Made this a seperate function to prevent inconsistencies and reduce code.
-    */
-    static void DisplayHeading(string _heading)
-    {
-        Console.WriteLine("==========================================");
-        Console.WriteLine($"          {_heading.ToUpper()}");
-        Console.WriteLine("==========================================");
-    }
-
-    /*          DisplayReturnToMenu()
-     *  Displays the return to menu message. This keeps code consistent and prevents rewriting the same code repeatedly.
-     *  Allows the user to see the UI before then requiring an 'input' to continue
-    */
-    static void DisplayReturnToMenu()
-    {
-        Console.WriteLine("\n(Please press 'Enter' to return to menu screen.)");
-        Console.ReadLine();
-        Console.Clear();
-    }
-
-    /*          DisplayMemberships()
-     *  Displays UI showing all available memberships
-    */
-    static void DisplayMemberships()
-    {
-        //UI Setup.
-        Console.WriteLine("Standard");
-        Console.WriteLine("Monthly Fee: \u00A330 \n");
-
-        Console.WriteLine("Premium");
-        Console.WriteLine("Monthly Fee: \u00A345");
-        Console.WriteLine("Free Fitness Class: 1 per month \n");
-
-        Console.WriteLine("Student");
-        Console.WriteLine("Monthly Fee Before Discount: \u00A320");
-        Console.WriteLine("Student Discount: 10% \n");
+        displayUI.DisplayReturnToMenu();
     }
 
     #endregion
 
     #region FREQUENTLY USED FUNCTIONS
-
-    /*          FirstCharToUpper()
-     * Takes an input string and converts it to an array of characters.
-     * Sets the first index (letter) to be capitalized.
-     * Returns the input string in the new format.
-    */
-    static string FirstCharToUpper(string _inputString)
-    {
-        _inputString = _inputString.ToLower();
-
-        char[] inputToCharArray = _inputString.ToCharArray();
-
-        inputToCharArray[0] = char.ToUpper(inputToCharArray[0]);
-
-        return new string(inputToCharArray);
-
-    }
 
     /*      SelectMembership()
      * Allows the user to input a membership
@@ -603,14 +553,15 @@ internal class Program
     {
         string userInput = "";
         InputSanitizer inputSanitizer = new InputSanitizer();
+        DisplayUI displayUI = new DisplayUI();
 
         Console.Clear();
 
         //UI Setup.
-        DisplayHeading("Select Membership Type");
+        displayUI.DisplayHeading("Select Membership Type");
 
         //Display list of all memberships.
-        DisplayMemberships();
+        displayUI.DisplayMemberships();
 
         //Do loop makes sure that a real option is selected.
         do

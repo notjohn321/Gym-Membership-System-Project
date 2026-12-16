@@ -9,10 +9,7 @@ using System.Threading.Tasks;
 namespace Gym_Membership_Program.Classes
 {
     //This record stores membership info in one class.
-    internal record MembershipPlan(string Type, decimal Cost, int FreeFitnessClassAmountPerMonth = 0);
-
-    //This class stores information about the various Gym Memberships.
-    public class GymMembership
+    public record MembershipPlan(string Type, decimal Cost, int FreeFitnessClassAmountPerMonth = 0)
     {
         //Attributes
         private static readonly Dictionary<string, MembershipPlan> MembershipPlans = new(StringComparer.OrdinalIgnoreCase)
@@ -21,6 +18,19 @@ namespace Gym_Membership_Program.Classes
             ["PREMIUM"] = new("PREMIUM", 45m, 1),
             ["STUDENT"] = new("STUDENT", 18m)
         };
+
+        //Getters
+        public static Dictionary<string, MembershipPlan> getMembershipPlans()
+        {
+            return MembershipPlans;
+        }
+    }
+
+    //This class stores information about the various Gym Memberships.
+    public class GymMembership
+    {
+        //Attributes
+        private static readonly Dictionary<string, MembershipPlan> MembershipPlans = MembershipPlan.getMembershipPlans();
         [JsonInclude] private string MembershipType { get; set; }
         [JsonInclude] private decimal MembershipCost { get; set; }
         [JsonInclude] private int FreeFitnessClassAmountPerMonth { get; set; } = 0;
@@ -143,6 +153,11 @@ namespace Gym_Membership_Program.Classes
         public int getFreeFitnessClassAmountPerMonth()
         {
             return FreeFitnessClassAmountPerMonth;
+        }
+
+        public Dictionary<string, MembershipPlan> getMembershipPlans()
+        {
+            return MembershipPlans;
         }
     }
 }

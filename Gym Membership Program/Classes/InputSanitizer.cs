@@ -165,8 +165,6 @@ namespace Gym_Membership_Program.Classes
         {
             string InputString = "";
 
-            bool isValid = false;
-
             //[I learnt of this class via this stackoverflow link, it seems like a simpler approach rather than using a Regex pattern.]
             //https://stackoverflow.com/questions/201323/how-can-i-validate-an-email-address-using-a-regular-expression
             MailAddress emailValidityComparer;
@@ -243,9 +241,12 @@ namespace Gym_Membership_Program.Classes
          *          |                             |                                                                                  |                                                                   |         |
          *      
         */
-        public string SanitizeMemberIDInput(string? _inputString, string _consoleMessage)
+        public string SanitizeMemberIDInput(string _consoleMessage)
         {
+            string InputString = "";
+
             bool isValid = false;
+
 
             //These will be required to ensure IDs are always unique
             JSONCommands jsonCommands = new JSONCommands();
@@ -269,32 +270,32 @@ namespace Gym_Membership_Program.Classes
             }
 
             Console.Write(_consoleMessage);
-            _inputString = Console.ReadLine()!.ToUpper();
+            InputString = Console.ReadLine()!.ToUpper();
 
             while (!isValid)
             {
                 //All conditions are checked in a big if else statement to prevent any issues with validation.
-                if (string.IsNullOrWhiteSpace(_inputString))
+                if (string.IsNullOrWhiteSpace(InputString))
                 {
                     Console.WriteLine("Please make sure you've given an input. \n");
                 }
-                else if (_inputString.Length < 5)
+                else if (InputString.Length < 5)
                 {
                     Console.WriteLine("Please make sure your input is at least 5 characters long. \n");
                 }
-                else if (_inputString.Length > 9)
+                else if (InputString.Length > 9)
                 {
                     Console.WriteLine("Please make sure your input is below 10 characters long. \n");
                 }
-                else if (!char.IsLetter(_inputString[0]))
+                else if (!char.IsLetter(InputString[0]))
                 {
                     Console.WriteLine("Please make sure the first character of your input is a letter. \n");
                 }
-                else if (_inputString.Contains(" "))
+                else if (InputString.Contains(" "))
                 {
                     Console.WriteLine("Please make sure your input does not contain any spaces. \n");
                 }
-                else if (gymMemberIDList.Contains(_inputString))
+                else if (gymMemberIDList.Contains(InputString))
                 {
                     Console.WriteLine("Please make sure your ID is unique. \n");
                 }
@@ -307,12 +308,12 @@ namespace Gym_Membership_Program.Classes
                 if (!isValid)
                 {
                     Console.Write(_consoleMessage);
-                    _inputString = Console.ReadLine()!.ToUpper();
+                    InputString = Console.ReadLine()!.ToUpper();
                 }
 
             }
 
-            return _inputString;
+            return InputString;
         }
     }
 }
