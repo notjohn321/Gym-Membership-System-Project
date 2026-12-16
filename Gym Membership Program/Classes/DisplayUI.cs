@@ -114,12 +114,35 @@ namespace Gym_Membership_Program.Classes
         */
         /*      TEST PLAN (see Unit Tests/DisplayUIUnitTests.cs for further evidence)
          * 
-         * 
-         * 
+         *|   Type   | Input  | Expected |             Output              |                Result                 |
+         *|----------|--------|----------|---------------------------------|---------------------------------------|
+         *| Valid    | "Test" | "Test"   | "Test"                          | SUCCESS                               |
+         *|----------|--------|----------|---------------------------------|---------------------------------------|
+         *| Valid    | "test" | "Test"   | "Test"                          | SUCCESS                               |
+         *|----------|--------|----------|---------------------------------|---------------------------------------|
+         *| Valid    | "t"    | "T"      | "T"                             | SUCCESS                               |
+         *|----------|--------|----------|---------------------------------|---------------------------------------|
+         *| Valid    | "TEST" | "Test"   | "Test"                          | SUCCESS                               |
+         *|----------|--------|----------|---------------------------------|---------------------------------------|
+         *| Boundary | " "    | " "      | " "                             | SUCCESS                               |
+         *|----------|--------|----------|---------------------------------|---------------------------------------|
+         *| Boundary | ""     | ""       | System.IndexOutOfRangeException | UNSUCCESSFUL                          |
+         *| -        |        |          |                                 | I added a boundary check to the code. |
+         *|----------|--------|----------|---------------------------------|---------------------------------------|
+         *| Boundary | ""     | ""       | ""                              | SUCCESS                               |
+         *|----------|--------|----------|---------------------------------|---------------------------------------|
+         *| Invalid  | null   | ""       | ""                              | SUCCESS                               |
+         *|----------|--------|----------|---------------------------------|---------------------------------------|
          * 
         */
         public string FirstCharToUpper(string _inputString)
         {
+            //Boundary & Null check
+            if (string.IsNullOrEmpty(_inputString))
+            {
+                return "";
+            }
+
             _inputString = _inputString.ToLower();
 
             char[] inputToCharArray = _inputString.ToCharArray();
@@ -129,5 +152,54 @@ namespace Gym_Membership_Program.Classes
             return new string(inputToCharArray);
 
         }
+
+        /*      SelectMembership()
+        * Allows the user to input a membership
+        * Returns the membership that the user selected.
+        * 
+        * This function relies on SanitizeInputString and other DisplayUI functions that have all been tested.
+        */
+        public string SelectMembership()
+        {
+            string userInput = "";
+            InputSanitizer inputSanitizer = new InputSanitizer();
+
+            Console.Clear();
+
+            //UI Setup.
+            DisplayHeading("Select Membership Type");
+
+            //Display list of all memberships.
+            DisplayMemberships();
+
+            //Do loop makes sure that a real option is selected.
+            do
+            {
+                userInput = inputSanitizer.SanitizeInputString("Please select an option: ");
+                userInput = userInput.ToUpper();    //ToUpper() is used to prevent case sensitivity.
+
+            } while (userInput != "STANDARD" && userInput != "PREMIUM" && userInput != "STUDENT");      //REPLACE TO FIT SOLID PRINCIPLES
+
+            //Returns the membership which the user selected.
+            return userInput;
+
+        }
+
+        /*      MembershipDetails()
+        * Specifically displays DisplayMemberships() under the title of "Membership Details".
+        * 
+        * This function relies on functions that have already been tested.
+        */
+        public void MembershipDetails()
+        {
+            //UI Setup.
+            DisplayHeading("Membership Details");
+
+            DisplayMemberships();
+
+            //Displays return to menu message.
+            DisplayReturnToMenu();
+        }
     }
+
 }

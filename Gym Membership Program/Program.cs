@@ -77,7 +77,7 @@ internal class Program
                     MembershipSummary();
                     break;
                 case 7:
-                    MembershipDetails();
+                    displayUI.MembershipDetails();
                     break;
                 case 8:
                     break;
@@ -98,6 +98,19 @@ internal class Program
      * Validates the provided input
      * Creates a GymMember object
      * Saves it into a JSON file called GymMembersFile.json
+    */
+    /*      TEST PLAN
+     * 
+     *|   Type   |                              Input                              |                        Expected                        |                       Output                       | Result  |
+     *|----------|-----------------------------------------------------------------|--------------------------------------------------------|----------------------------------------------------|---------|
+     *| Valid    | "M0001", "Nat", "Lub", "lubiszewskin@gmail.com", 22, "STANDARD" | GymMember account with the correct attributes          | GymMember account that matches the attributes      | SUCCESS |
+     *|----------|-----------------------------------------------------------------|--------------------------------------------------------|----------------------------------------------------|---------|
+     *| Valid    | "M0001", "Nat", "Lub", "lubiszewskin@gmail.com", 22, "STUDENT"  | GymMember account with the discounted rate             | Successful discounted rate applied                 | SUCCESS |
+     *|----------|-----------------------------------------------------------------|--------------------------------------------------------|----------------------------------------------------|---------|
+     *| Boundary | "M0001", "Nat, "Lub", "lubiszewskin@gmail.com", 18, "STANDARD"  | GymMember account with the correct attributes          | GymMember account that matches the attributes      | SUCCESS |
+     *|----------|-----------------------------------------------------------------|--------------------------------------------------------|----------------------------------------------------|---------|
+     *| Invalid  | "M0001", "Nat", "Lub", "lubiszewskin@gmail.com", 17             | GymMember account does not get created due to age < 18 | No GymMember account created with conspole message | SUCCESS |
+     *|----------|-----------------------------------------------------------------|--------------------------------------------------------|----------------------------------------------------|---------|   
     */
     static void CreateMember()
     {
@@ -138,7 +151,7 @@ internal class Program
         else
         {
             //Lets the user choose which membership they want.
-            membershipInput = SelectMembership();
+            membershipInput = displayUI.SelectMembership();
 
             //Create GymMembership object
             GymMembership newGymMembership = new GymMembership(membershipInput);
@@ -158,7 +171,7 @@ internal class Program
             Console.Clear();
 
             //Display which membership was selected.
-            Console.WriteLine("Membership Type: {0}", FirstCharToUpper(membershipInput));
+            Console.WriteLine("Membership Type: {0}", displayUI.FirstCharToUpper(membershipInput));
             
             //Alternative code calculating discount for Student Memberships
             if(membershipInput == "STUDENT")
@@ -183,6 +196,8 @@ internal class Program
     /*           ListMembers()
      * Deserializes the json file GymMembersFile.json via JSONCommands class
      * Iterates through the list that gets returned and then shows the relevant data
+     * 
+     * This function relies on jsonCommands & displayUI, which have been tested already.
     */
     static void ListMembers()
     {
@@ -229,7 +244,7 @@ internal class Program
                 memberFullName = memberFirstName + " " + memberSurname;
 
                 //Membership Attributes
-                memberMembership = FirstCharToUpper(membership.getMembershipType());
+                memberMembership = displayUI.FirstCharToUpper(membership.getMembershipType());
                 memberFee = membership.getMembershipCost();
 
                 //Formatting string, makes sure that no matter what input, it will always be displayed roughly evenly.
@@ -248,6 +263,19 @@ internal class Program
      * if it does, display all member data
      * also display membership data including free classes and discounts
     */
+    /*      TEST PLAN
+     *
+     *|   Type   |                     Input                      |                    Expected                    |                  Output                  | Result  |
+     *|----------|------------------------------------------------|------------------------------------------------|------------------------------------------|---------|
+     *| Valid    | GymMember accounts with "M0001" and "M0002" ID | Details for both accounts to show successfully | Both accounts showed up with all details | SUCCESS |
+     *|----------|------------------------------------------------|------------------------------------------------|------------------------------------------|---------|
+     *| Boundary | GymMember account with "M0001" ID              | Details for that account to show               | "M0001" Showed up successfully           | SUCCESS |
+     *|----------|------------------------------------------------|------------------------------------------------|------------------------------------------|---------|
+     *| Boundary | No GymMember accounts with "M0001" ID          | No GymMember accounts show up                  | No GymMember account gets retrieved      | SUCCESS |
+     *|----------|------------------------------------------------|------------------------------------------------|------------------------------------------|---------|
+     *
+     *Many alternative inputs cannot occur due to InputSanitizer, which has already been tested.
+     */
     static void SearchForMember()
     {
         string? userInput = "";
@@ -281,7 +309,7 @@ internal class Program
         userInput = inputSanitizer.SanitizeInputString("Please enter a Member's ID: ").ToUpper();
 
         //Find member.
-        selectedGymMemberAndIndex = FindMember(userInput);
+        selectedGymMemberAndIndex = jsonCommands.FindMember(userInput);
 
         //Declare selected member and index.
         selectedMember = selectedGymMemberAndIndex.Item1;
@@ -322,7 +350,7 @@ internal class Program
             Console.WriteLine($"Age: {memberAge}");
             Console.WriteLine($"Email Address: {memberEmail}\n");
 
-            Console.WriteLine($"Membership Type: {FirstCharToUpper(memberMembership)}");
+            Console.WriteLine($"Membership Type: {displayUI.FirstCharToUpper(memberMembership)}");
 
             //If student, show discount
             if(memberMembership == "STUDENT")
@@ -344,6 +372,8 @@ internal class Program
      * Takes a user input for Member ID, finds the relevant GymMember if exists
      * Allows the user to pick a new membership for the selected GymMember
      * Updates GymMembersFile.json to have the updated GymMember details.
+     * 
+     * This function relies on existing functions within JSONCommands, GymMember, InputSanitizer and DisplayUI, which have been tested
     */
     static void UpdateMember()
     {
@@ -373,7 +403,7 @@ internal class Program
         userInput = inputSanitizer.SanitizeInputString("Enter Member ID: ").ToUpper();
 
         //Find member.
-        selectedGymMemberAndIndex = FindMember(userInput);
+        selectedGymMemberAndIndex = jsonCommands.FindMember(userInput);
 
         //Declare selected member and index.
         selectedMember = selectedGymMemberAndIndex.Item1;
@@ -392,14 +422,14 @@ internal class Program
             membershipCost = selectedMembersMembership.getMembershipCost();
 
             Console.WriteLine("Member Found");
-            Console.WriteLine($"Current Membership: {FirstCharToUpper(memberMembership)}");
+            Console.WriteLine($"Current Membership: {displayUI.FirstCharToUpper(memberMembership)}");
             Console.WriteLine($"Monthly Fee: \u00A3{membershipCost}\n");
             Console.WriteLine("(Please press 'Enter' to pick a new membership.)");
 
             Console.ReadLine();
 
             //Retrieve the new Membership that the user wants.
-            userInput = SelectMembership();
+            userInput = displayUI.SelectMembership();
 
             //Update membership.
             selectedMembersMembership.setMembershipType(userInput);
@@ -415,7 +445,7 @@ internal class Program
 
             //Final UI.
             Console.Clear();
-            Console.WriteLine($"Membership Type: {FirstCharToUpper(selectedMembersMembership.getMembershipType())}");
+            Console.WriteLine($"Membership Type: {displayUI.FirstCharToUpper(selectedMembersMembership.getMembershipType())}");
             Console.WriteLine($"Monthly Fee: \u00A3{selectedMembersMembership.getMembershipCost()}");
             
         }
@@ -429,6 +459,18 @@ internal class Program
      * Finds relevant GymMember if exists
      * Removes that GymMember from the list and updates GymMembersFile.json
     */
+    /*      TEST PLAN
+     *
+     *|   Type   |                   Input                   |            Expected            |                        Output                         | Result  |
+     *|----------|-------------------------------------------|--------------------------------|-------------------------------------------------------|---------|
+     *| Valid    | Existing GymMemberAccount with ID "M0001" | Account gets removed from list | Account gets removed from list                        | SUCCESS |
+     *| -        | Input "M0001"                             |                                |                                                       |         |
+     *|----------|-------------------------------------------|--------------------------------|-------------------------------------------------------|---------|
+     *| Boundary | No account existing, Input "M0001"        | No account gets removed        | No account gets removed, with correct console message | SUCCESS |
+     *|----------|-------------------------------------------|--------------------------------|-------------------------------------------------------|---------|
+     *
+     *  Other inputs cannot be input due to InputSanitizer, which has already been tested.
+     */
     static void RemoveMember()
     {
         string? userInput = "";
@@ -456,7 +498,7 @@ internal class Program
             userInput = inputSanitizer.SanitizeInputString("Please enter a Member's ID: ").ToUpper();
 
             //Find member.
-            selectedGymMemberAndIndex = FindMember(userInput);
+            selectedGymMemberAndIndex = jsonCommands.FindMember(userInput);
 
             //Declare selected member and index.
             selectedMember = selectedGymMemberAndIndex.Item1;
@@ -483,6 +525,20 @@ internal class Program
     /*          MembershipSummary()
      * Mathematically finds the sums of the members
      * Also finds the total monthly and annual income from memberships.
+    */
+    /*      TEST PLAN
+     *
+     *|   Type   |                 Input                  |                                           Expected                                            |   Output    | Result  |
+     *|----------|----------------------------------------|-----------------------------------------------------------------------------------------------|-------------|---------|
+     *| Valid    | One Standard Account                   | Standard Accounts: 1, Monthly Pay: 30, Annual: 360                                            | As expected | SUCCESS |
+     *|----------|----------------------------------------|-----------------------------------------------------------------------------------------------|-------------|---------|
+     *| Valid    | Three Standard Accounts                | Standard Accounts: 3 , Monthly Pay: 90, Annual: 1080                                          | As expected | SUCCESS |
+     *|----------|----------------------------------------|-----------------------------------------------------------------------------------------------|-------------|---------|
+     *| Valid    | One Standard, One Premium, One Student | Student Accounts: 1, Standard Accounts: 1, Premium Accounts: 1, Monthly Pay: 93, Annual: 1116 | As expected | SUCCESS |
+     *|----------|----------------------------------------|-----------------------------------------------------------------------------------------------|-------------|---------|
+     *| Boundary | Zero accounts                          | Zero accounts, Monthly Pay: 0, Annual: 0                                                      | As expected | SUCCESS |
+     *|----------|----------------------------------------|-----------------------------------------------------------------------------------------------|-------------|---------|
+     * 
     */
     static void MembershipSummary()
     {
@@ -524,83 +580,7 @@ internal class Program
         displayUI.DisplayReturnToMenu();
     }
 
-    /*      MembershipDetails()
-     * Specifically displays DisplayMemberships() under the title of "Membership Details".
-    */
-    static void MembershipDetails()
-    {
-        //Variables
-        DisplayUI displayUI = new DisplayUI();
-
-        //UI Setup.
-        displayUI.DisplayHeading("Membership Details");
-
-        displayUI.DisplayMemberships();
-
-        //Displays return to menu message.
-        displayUI.DisplayReturnToMenu();
-    }
-
-    #endregion
-
-    #region FREQUENTLY USED FUNCTIONS
-
-    /*      SelectMembership()
-     * Allows the user to input a membership
-     * Returns the membership that the user selected.
-    */
-    static string SelectMembership()
-    {
-        string userInput = "";
-        InputSanitizer inputSanitizer = new InputSanitizer();
-        DisplayUI displayUI = new DisplayUI();
-
-        Console.Clear();
-
-        //UI Setup.
-        displayUI.DisplayHeading("Select Membership Type");
-
-        //Display list of all memberships.
-        displayUI.DisplayMemberships();
-
-        //Do loop makes sure that a real option is selected.
-        do
-        {
-            userInput = inputSanitizer.SanitizeInputString("Please select an option: ");
-            userInput = userInput.ToUpper();    //ToUpper() is used to prevent case sensitivity.
-
-        } while (userInput != "STANDARD" && userInput != "PREMIUM" && userInput != "STUDENT");      //REPLACE TO FIT SOLID PRINCIPLES
-
-        //Returns the membership which the user selected.
-        return userInput;
-
-    }
-
-    /*                  FindMember()
-     * Takes a member ID as an input and returns a GymMember object that has the same MemberID
-     * Additionally returns the index that it is found at within GymMembersFile.json
-    */
-    static Tuple<GymMember, int> FindMember(string _memberIDInput)
-    {
-        //Variables.
-        int selectedMemberIndex = -1;
-
-        JSONCommands jsonCommands = new JSONCommands();
-
-        GymMember? selectedMember = null;
-
-        List<GymMember>? gymMembers = jsonCommands.DeSerializeGymMemberAccounts();
-
-        //Find the selected member's index.
-        selectedMemberIndex = gymMembers!.FindIndex(e => e.getMemberID() == _memberIDInput);
-
-        if(selectedMemberIndex >= 0)
-        {
-            selectedMember = gymMembers[selectedMemberIndex];
-        }
-
-        return new Tuple<GymMember, int>(selectedMember, selectedMemberIndex);
-    }
+    
 
     #endregion
 }

@@ -174,9 +174,47 @@ namespace Gym_Membership_Program.Classes
             }
 
             //Clear null values
-            List.RemoveAll(e => e == null);
+            List!.RemoveAll(e => e == null);
 
             return List;
+        }
+
+        /*                  FindMember()
+        * Takes a member ID as an input and returns a GymMember object that has the same MemberID
+        * Additionally returns the index that it is found at within GymMembersFile.json
+        * 
+        *      TEST PLAN (see Unit Tests/JSONCommandsUnitTests.cs for further evidence)
+        *      
+        *|  Type   |               Input               |            Expected             |             Output              | Result  |
+        *|---------|-----------------------------------|---------------------------------|---------------------------------|---------|
+        *| Valid   | GymMember account with ID "M0001" | Correct GymMember account & "0" | Correct GymMember account & "0" | SUCCESS |
+        *| -       | "M0001"                           |                                 |                                 |         |
+        *|---------|-----------------------------------|---------------------------------|---------------------------------|---------|
+        *| Border  | No GymMember account              | new Tuple<null, "-1">           | Tuple<null, "-1">               | SUCCESS |
+        *| -       | "M0001"                           |                                 |                                 |         |
+        *|---------|-----------------------------------|---------------------------------|---------------------------------|---------|
+        *| Invalid | No GymMember account              | new Tuple<null, "-1">           | Tuple<null, "-1">               | SUCCESS |
+        *| -       | null                              |                                 |                                 |         |
+        *|---------|-----------------------------------|---------------------------------|---------------------------------|---------|
+        */
+        public Tuple<GymMember, int> FindMember(string _memberIDInput)
+        {
+            //Variables.
+            int selectedMemberIndex = -1;
+
+            GymMember? selectedMember = null;
+
+            List<GymMember>? gymMembers = DeSerializeGymMemberAccounts();
+
+            //Find the selected member's index.
+            selectedMemberIndex = gymMembers!.FindIndex(e => e.getMemberID() == _memberIDInput);
+
+            if (selectedMemberIndex >= 0)
+            {
+                selectedMember = gymMembers[selectedMemberIndex];
+            }
+
+            return new Tuple<GymMember, int>(selectedMember, selectedMemberIndex);
         }
     }
 }

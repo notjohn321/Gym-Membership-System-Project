@@ -146,6 +146,20 @@ public class DisplayUIUnitTests
     {
         //Arrange
         DisplayUI displayUI = new DisplayUI();
+        string inputString = "Test";
+
+        //Act
+        string outputString = displayUI.FirstCharToUpper(inputString);
+
+        //Assert
+        Assert.AreEqual("Test", outputString);
+    }
+
+    [TestMethod]
+    public void FirstCharToUpper_Valid_LowercaseText()
+    {
+        //Arrange
+        DisplayUI displayUI = new DisplayUI();
         string inputString = "test";
 
         //Act
@@ -153,6 +167,76 @@ public class DisplayUIUnitTests
 
         //Assert
         Assert.AreEqual("Test", outputString);
+    }
+
+    [TestMethod]
+    public void FirstCharToUpper_Valid_SingleLetter()
+    {
+        //Arrange
+        DisplayUI displayUI = new DisplayUI();
+        string inputString = "t";
+
+        //Act
+        string outputString = displayUI.FirstCharToUpper(inputString);
+
+        //Assert
+        Assert.AreEqual("T", outputString);
+    }
+
+    [TestMethod]
+    public void FirstCharToUpper_Valid_FullCaps()
+    {
+        //Arrange
+        DisplayUI displayUI = new DisplayUI();
+        string inputString = "TEST";
+
+        //Act
+        string outputString = displayUI.FirstCharToUpper(inputString);
+
+        //Assert
+        Assert.AreEqual("Test", outputString);
+    }
+
+    [TestMethod]
+    public void FirstCharToUpper_Boundary_Whitespace()
+    {
+        //Arrange
+        DisplayUI displayUI = new DisplayUI();
+        string inputString = " ";
+
+        //Act
+        string outputString = displayUI.FirstCharToUpper(inputString);
+
+        //Assert
+        Assert.AreEqual(" ", outputString);
+    }
+
+    [TestMethod]
+    public void FirstCharToUpper_Boundary_EmptyString()
+    {
+        //Arrange
+        DisplayUI displayUI = new DisplayUI();
+        string inputString = "";
+
+        //Act
+        string outputString = displayUI.FirstCharToUpper(inputString);
+
+        //Assert
+        Assert.AreEqual("", outputString);
+    }
+
+    [TestMethod]
+    public void FirstCharToUpper_Invalid_Null()
+    {
+        //Arrange
+        DisplayUI displayUI = new DisplayUI();
+        string inputString = null;
+
+        //Act
+        string outputString = displayUI.FirstCharToUpper(inputString);
+
+        //Assert
+        Assert.AreEqual("", outputString);
     }
     #endregion
 }

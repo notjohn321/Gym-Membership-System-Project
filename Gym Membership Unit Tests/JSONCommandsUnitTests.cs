@@ -34,6 +34,7 @@ namespace Gym_Membership_Unit_Tests
             ClearGymMembersFile();
         }
 
+        #region DeserializeGymMemberAccounts UNIT TESTS
 
         /*          DeserializeGymMemberAccounts_Valid_ThreeObjectsInFile()
          * Checks if deserializing a JSON File with 3 valid objects in it returns the expected GymMember objects
@@ -282,6 +283,71 @@ namespace Gym_Membership_Unit_Tests
             //Assert
             Assert.AreEqual(0, gymMemberOutput.Count);
 
-        } 
+        }
+
+        #endregion
+
+        #region FindMember UNIT TESTS
+
+        [TestMethod]
+        public void FindMember_Valid_MemberExists()
+        {
+            //Arrange
+            JSONCommands jsonCommands = new JSONCommands();
+
+            GymMember expectedGymMember = new GymMember("M0001", "Nat", "Lub", "lubis@gmail.com", 22, new GymMembership("STANDARD"));
+            int expectedIndex = 0;
+
+            Tuple<GymMember, int> returnedTuple;
+
+            //Act
+            jsonCommands.SerializeGymMemberAccounts(new List<GymMember> { expectedGymMember });
+            returnedTuple = jsonCommands.FindMember("M0001");
+
+            //Assert
+            Assert.AreEqual(true, expectedGymMember.Equals(returnedTuple.Item1));
+            Assert.AreEqual(expectedIndex, returnedTuple.Item2 );
+
+        }
+
+        [TestMethod]
+        public void FindMember_Boundary_MemberDoesntExist()
+        {
+            //Arrange
+            JSONCommands jsonCommands = new JSONCommands();
+
+            int expectedIndex = -1;
+
+            Tuple<GymMember, int> returnedTuple;
+
+            //Act
+            returnedTuple = jsonCommands.FindMember("M0001");
+
+            //Assert
+            Assert.AreEqual(expectedIndex, returnedTuple.Item2);
+            Assert.AreEqual(null, returnedTuple.Item1);
+
+        }
+
+        [TestMethod]
+        public void FindMember_Invalid_NullInput()
+        {
+            //Arrange
+            JSONCommands jsonCommands = new JSONCommands();
+
+            int expectedIndex = -1;
+
+            Tuple<GymMember, int> returnedTuple;
+
+            //Act
+            returnedTuple = jsonCommands.FindMember(null);
+
+            //Assert
+            Assert.AreEqual(expectedIndex, returnedTuple.Item2);
+            Assert.AreEqual(null, returnedTuple.Item1);
+
+        }
+
+        #endregion
     }
 }
