@@ -32,3 +32,10 @@ The program itself handles the following:
   
   
 Any work done following the 'Final Coursework Submission' was done in my free time to polish the program.
+
+# How to run
+
+1. Navigate to '/Gym Membership Program'
+2. Open 'Gym Membership Program.sln'
+3. Open 'Program.cs'
+4. Press F5 / Run
